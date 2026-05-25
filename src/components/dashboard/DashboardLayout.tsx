@@ -135,13 +135,13 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
 
       {/* Content */}
       <div className="flex-1 flex flex-col min-w-0">
-        <header className="sticky top-0 z-20 h-16 bg-background border-b border-border flex items-center px-4 lg:px-6 gap-4">
-          <button onClick={() => setOpen(true)} className="lg:hidden"><Menu /></button>
+        <header className="sticky top-0 z-20 h-16 glass-strong border-b border-border/60 flex items-center px-4 lg:px-6 gap-4">
+          <button onClick={() => setOpen(true)} className="lg:hidden text-foreground"><Menu /></button>
           <GlobalSearch role={role} />
           <div className="flex-1 md:hidden" />
           <NotificationBell />
-          <div className="flex items-center gap-2 pl-3 border-l border-border">
-            <Avatar className="w-8 h-8">
+          <div className="flex items-center gap-2 pl-3 border-l border-border/60">
+            <Avatar className="w-9 h-9 ring-2 ring-brand/30">
               {photo ? <AvatarImage src={photo} alt={displayName} /> : null}
               <AvatarFallback
                 className="text-xs font-semibold text-brand-foreground"
@@ -151,12 +151,12 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
               </AvatarFallback>
             </Avatar>
             <div className="hidden sm:block leading-tight">
-              <div className="text-sm font-medium">{displayName}</div>
+              <div className="text-sm font-semibold text-foreground">{displayName}</div>
               <div className="text-xs text-muted-foreground">{roleLabel}</div>
             </div>
           </div>
         </header>
-        <main className="flex-1 p-4 lg:p-8 overflow-x-hidden"><Outlet /></main>
+        <main className="flex-1 p-4 lg:p-8 overflow-x-hidden page-enter"><Outlet /></main>
       </div>
     </div>
   );
