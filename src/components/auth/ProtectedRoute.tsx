@@ -9,7 +9,7 @@ interface Props {
 }
 
 export const ProtectedRoute = ({ role, children }: Props) => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, aal, nextAal } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -32,12 +32,21 @@ export const ProtectedRoute = ({ role, children }: Props) => {
     return <Navigate to="/staff-login?locked=1" replace />;
   }
 
-  if (profile.role !== role) {
-    return <Navigate to={ROLE_TO_PATH[profile.role]} replace />;
-  }
-
   if (profile.first_login_completed === false) {
     return <Navigate to="/first-time-password-change" replace />;
+  }
+
+  // Enforce AAL2 before allowing dashboard access
+  if (nextAal === "aal2" && aal !== "aal2") {
+    return <Navigate to="/mfa-verify" replace />;
+  }
+  if (nextAal === "aal1" && aal === "aal1") {
+    // No MFA factor enrolled yet
+    return <Navigate to="/mfa-setup" replace />;
+  }
+
+  if (profile.role !== role) {
+    return <Navigate to={ROLE_TO_PATH[profile.role]} replace />;
   }
 
   return <>{children}</>;
