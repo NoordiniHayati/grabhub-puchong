@@ -78,10 +78,10 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
                   end
                   onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `flex items-center ${collapsed ? "justify-center h-11 px-0 py-0" : "gap-3 px-3 py-2.5"} rounded-lg text-sm transition-colors ${
+                    `flex items-center ${collapsed ? "justify-center h-11 px-0 py-0" : "gap-3 px-3 py-2.5"} rounded-lg text-sm transition-all duration-200 relative group ${
                       isActive
-                        ? "bg-brand text-brand-foreground font-medium"
-                        : "text-charcoal-foreground/70 hover:bg-charcoal-foreground/5 hover:text-charcoal-foreground"
+                        ? "gradient-brand text-brand-foreground font-semibold shadow-brand"
+                        : "text-muted-foreground hover:bg-foreground/5 hover:text-foreground"
                     }`
                   }
                 >
