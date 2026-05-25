@@ -18,10 +18,11 @@ import {
 } from "lucide-react";
 import {
   Customer, statusBadgeClass, priorityBadgeClass, isOverdue, isToday,
-  waLink, CUSTOMER_STATUS_OPTIONS, PRIORITY_OPTIONS,
+  CUSTOMER_STATUS_OPTIONS, PRIORITY_OPTIONS,
 } from "@/lib/customers";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { WhatsAppTemplateDialog } from "./WhatsAppTemplateDialog";
 
 interface Props {
   rows: Customer[];
@@ -61,6 +62,9 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
   const [followRow, setFollowRow] = useState<Customer | null>(null);
   const [followDate, setFollowDate] = useState("");
   const [savingFollow, setSavingFollow] = useState(false);
+
+  const [waOpen, setWaOpen] = useState(false);
+  const [waRow, setWaRow] = useState<Customer | null>(null);
 
   const services = useMemo(
     () => Array.from(new Set(rows.map((r) => r.user_role).filter(Boolean))) as string[],
