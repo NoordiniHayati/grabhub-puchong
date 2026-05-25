@@ -18,10 +18,11 @@ import {
 } from "lucide-react";
 import {
   Customer, statusBadgeClass, priorityBadgeClass, isOverdue, isToday,
-  waLink, CUSTOMER_STATUS_OPTIONS, PRIORITY_OPTIONS,
+  CUSTOMER_STATUS_OPTIONS, PRIORITY_OPTIONS,
 } from "@/lib/customers";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
+import { WhatsAppTemplateDialog } from "./WhatsAppTemplateDialog";
 
 interface Props {
   rows: Customer[];
@@ -61,6 +62,9 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
   const [followRow, setFollowRow] = useState<Customer | null>(null);
   const [followDate, setFollowDate] = useState("");
   const [savingFollow, setSavingFollow] = useState(false);
+
+  const [waOpen, setWaOpen] = useState(false);
+  const [waRow, setWaRow] = useState<Customer | null>(null);
 
   const services = useMemo(
     () => Array.from(new Set(rows.map((r) => r.user_role).filter(Boolean))) as string[],
@@ -347,10 +351,14 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
                   >
                     <ExternalLink className="w-3 h-3 mr-1" /> Bolt Link
                   </Button>
-                  <Button asChild size="sm" variant="outline" disabled={noPhone}>
-                    <a href={waLink(c.phone_number)} target="_blank" rel="noreferrer">
-                      <MessageCircle className="w-3 h-3 mr-1" /> WhatsApp
-                    </a>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={noPhone}
+                    onClick={() => { setWaRow(c); setWaOpen(true); }}
+                    title="Send WhatsApp message from template"
+                  >
+                    <MessageCircle className="w-3 h-3 mr-1" /> WhatsApp
                   </Button>
                 </div>
 
@@ -417,6 +425,13 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <WhatsAppTemplateDialog
+        customer={waRow}
+        open={waOpen}
+        onOpenChange={(o) => { setWaOpen(o); if (!o) setWaRow(null); }}
+        onUpdated={refetch}
+      />
     </div>
   );
 };
