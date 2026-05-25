@@ -1,7 +1,10 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
 import {
-  ArrowRight, Check, Car, Bike, FileCheck, ShieldCheck, Users, Clock,
-  ClipboardList, UserCheck, Send, MessageCircle, BookOpen, Award, FileText,
+  ArrowRight, Car, Bike, RefreshCw, ClipboardCheck, ShieldCheck, FileSearch,
+  UserCheck, Send, Eye, MessageSquare, ChevronDown, Sparkles, Activity,
+  CalendarClock, Inbox, LineChart, MapPin, FileCheck2, Phone, Briefcase,
+  CheckCircle2, ScrollText, KeyRound, Mail, IdCard, BadgeCheck,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -9,46 +12,70 @@ import { useHomepageContent } from "@/hooks/useHomepageContent";
 import { HomepageEditPanel } from "@/components/site/HomepageEditPanel";
 import { useHomepageEdit } from "@/context/HomepageEditContext";
 
-const stats = [
-  { label: "Applicants Assisted", value: "1,200+", icon: Users },
-  { label: "GrabCar & GrabFood", value: "Both", icon: Car },
-  { label: "Fast Processing", value: "24h", icon: Clock },
-  { label: "Dedicated Staff", value: "100%", icon: ShieldCheck },
+/* =========================================================
+   Grab Hub Puchong — v2 Operations & Onboarding Center
+   ========================================================= */
+
+const journey = [
+  { n: "01", title: "Select your service",          desc: "Choose GrabCar or GrabFood, new or reactivation." },
+  { n: "02", title: "Complete eligibility screening", desc: "Quick checks for license, IC, and record." },
+  { n: "03", title: "Submit accurate details",       desc: "Fill personal, vehicle, and contact information." },
+  { n: "04", title: "Wait for staff verification",   desc: "Our hub team reviews and prepares your case." },
+  { n: "05", title: "Continue with follow-up support", desc: "Get updates through WhatsApp and phone." },
 ];
 
-const services = [
-  { icon: Car, title: "GrabCar Registration", desc: "End-to-end onboarding for new GrabCar drivers." },
-  { icon: ShieldCheck, title: "GrabCar Reactivation", desc: "Reactivate suspended or inactive driver accounts." },
-  { icon: Bike, title: "GrabFood Registration", desc: "Sign up as a GrabFood rider with full guidance." },
-  { icon: Award, title: "PSV Guidance", desc: "Step-by-step support to obtain your PSV license." },
-  { icon: FileCheck, title: "Document Checking", desc: "We verify your paperwork before submission." },
+const paths = [
+  {
+    icon: Car,
+    tag: "GrabCar · New",
+    title: "GrabCar New Driver Support",
+    desc: "End-to-end guidance for first-time GrabCar driver applicants — from eligibility to Bolt submission.",
+    eligibility: "Full License (D), Blue IC, clean record.",
+  },
+  {
+    icon: RefreshCw,
+    tag: "GrabCar · Reactivation",
+    title: "GrabCar Reactivation Support",
+    desc: "Bring back suspended or inactive GrabCar accounts with structured document and case preparation.",
+    eligibility: "Previously registered with Grab as a driver.",
+  },
+  {
+    icon: Bike,
+    tag: "GrabFood · New",
+    title: "GrabFood Rider Registration Support",
+    desc: "Sign up as a GrabFood rider in Klang Valley with staff-assisted intake and document prep.",
+    eligibility: "B2 / B Full / P license, valid motorcycle.",
+  },
 ];
 
-const steps = [
-  { icon: ClipboardList, title: "Choose Service" },
-  { icon: UserCheck, title: "Check Eligibility" },
-  { icon: FileText, title: "Fill Information" },
-  { icon: Send, title: "Submit Registration" },
-  { icon: MessageCircle, title: "Wait for Contact" },
+const ops = [
+  { icon: Inbox, title: "Structured applicant intake",   desc: "Every applicant enters the same operational pipeline." },
+  { icon: FileCheck2, title: "Clear document preparation", desc: "Checklists ensure no missing paperwork at submission." },
+  { icon: Eye, title: "Staff follow-up visibility",      desc: "Every case has an owner, status, and next action." },
+  { icon: BadgeCheck, title: "PSV & insurance workflow", desc: "Class scheduling and insurance tracking baked in." },
 ];
 
-const team = [
-  { name: "Aiman", role: "Lead Admin" },
-  { name: "Nadia", role: "Customer Support" },
-  { name: "Ridzuan", role: "PSV Specialist" },
-  { name: "Sara", role: "Reactivation Officer" },
+const checklist = [
+  { icon: IdCard,   label: "Full name as shown on IC" },
+  { icon: KeyRound, label: "12-digit IC number" },
+  { icon: Phone,    label: "Active Malaysian phone number" },
+  { icon: Mail,     label: "Gmail address" },
+  { icon: ScrollText, label: "Driving license details" },
+  { icon: Car,      label: "Vehicle or motorcycle information, if required" },
 ];
 
-const guides = [
-  { icon: Award, title: "PSV Guide", desc: "Everything you need to know about the PSV license process." },
-  { icon: ShieldCheck, title: "Approval Tips", desc: "Common reasons for rejection and how to avoid them." },
-  { icon: FileText, title: "Required Documents", desc: "Checklist of documents for both GrabCar & GrabFood." },
+const faqs = [
+  { q: "Can I apply for GrabCar and GrabFood here?", a: "Yes. Grab Hub Puchong supports both GrabCar driver registration and GrabFood rider registration. You will choose the path in the first step of the application form." },
+  { q: "What happens after I submit my details?", a: "Your application enters our operations queue. A staff member reviews your case, prepares your documents, and reaches out to continue the onboarding process." },
+  { q: "Will staff contact me through WhatsApp?", a: "Yes. Our team primarily uses WhatsApp and phone calls during business hours to follow up on documents, PSV class scheduling, and submission updates." },
+  { q: "Can GrabFood reactivation be done here?", a: "No. We currently support GrabCar reactivation only. GrabFood rider registration here is for new riders." },
+  { q: "Is the staff portal for public users?", a: "No. The staff portal is restricted to authorized Grab Hub Puchong team members only. Public applicants should use the application flow." },
 ];
 
 const Home = () => {
   const { content, setContent } = useHomepageContent();
   const { editing, close } = useHomepageEdit();
-  const { hero, about, cta } = content;
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
 
   return (
     <>
@@ -59,193 +86,347 @@ const Home = () => {
         onSaved={(next) => setContent(next)}
       />
 
-      {/* HERO */}
-      <section className="gradient-hero">
-        <div className="container py-16 md:py-24 grid lg:grid-cols-2 gap-12 items-center">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-5">
-              <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse" />
-              {hero.badge}
+      {/* ============== 1. HERO ============== */}
+      <section className="relative overflow-hidden gradient-hero border-b border-border/60">
+        <div className="absolute inset-0 pointer-events-none opacity-[0.05] [background-image:linear-gradient(hsl(var(--foreground))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--foreground))_1px,transparent_1px)] [background-size:56px_56px]" />
+        <div className="absolute -top-32 -left-32 w-[480px] h-[480px] rounded-full bg-brand/15 blur-[140px]" />
+        <div className="absolute bottom-0 right-0 w-[420px] h-[420px] rounded-full bg-brand-glow/10 blur-[120px]" />
+
+        <div className="container relative py-20 lg:py-28 grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
+          {/* LEFT */}
+          <div className="animate-slide-up">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-brand text-brand text-[11px] font-semibold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              Official-style onboarding support center
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-charcoal leading-[1.05] tracking-tight">
-              {hero.headline_lead} <span className="text-brand">{hero.headline_accent}</span>
+            <h1 className="mt-6 text-4xl md:text-5xl lg:text-6xl font-display font-bold leading-[1.05] tracking-tight text-foreground">
+              From application to activation — <span className="text-gradient-brand">manage your Grab journey with clarity.</span>
             </h1>
-            <p className="text-lg text-charcoal/65 mt-5 max-w-xl">
-              {hero.subtitle}
+            <p className="mt-5 text-lg text-muted-foreground max-w-xl leading-relaxed">
+              Grab Hub Puchong helps applicants prepare, submit, and track GrabCar and GrabFood registration support through a structured digital process.
             </p>
-            <ul className="mt-6 space-y-2.5">
-              {hero.bullets.map((b) => (
-                <li key={b} className="flex items-center gap-2 text-sm text-charcoal/80">
-                  <span className="w-5 h-5 rounded-full bg-brand/10 text-brand flex items-center justify-center"><Check className="w-3 h-3" /></span>
+
+            <ul className="mt-7 grid sm:grid-cols-2 gap-2.5 max-w-lg">
+              {[
+                "Guided registration flow",
+                "Eligibility checks before submission",
+                "Walk-in and online applicant support",
+                "Staff-assisted follow-up process",
+              ].map((b) => (
+                <li key={b} className="flex items-center gap-2.5 text-sm text-foreground/85">
+                  <span className="w-5 h-5 rounded-md gradient-brand flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-3 h-3 text-brand-foreground" />
+                  </span>
                   {b}
                 </li>
               ))}
             </ul>
-            <div className="flex flex-wrap gap-3 mt-8">
-              <Button asChild size="lg" className="gradient-brand shadow-brand">
-                <Link to={hero.primary_cta_href}>{hero.primary_cta_text} <ArrowRight className="ml-1 w-4 h-4" /></Link>
+
+            <div className="flex flex-wrap items-center gap-3 mt-9">
+              <Button asChild size="lg" className="gradient-brand shadow-brand hover:opacity-95 h-12 px-6 font-semibold">
+                <Link to="/register">Begin Application <ArrowRight className="ml-1.5 w-4 h-4" /></Link>
               </Button>
-              <Button asChild size="lg" variant="outline">
-                <Link to={hero.secondary_cta_href}>{hero.secondary_cta_text}</Link>
+              <Button asChild size="lg" variant="outline" className="h-12 px-6 border-border/70 bg-background/40 backdrop-blur">
+                <Link to="/guide">View Applicant Guide</Link>
               </Button>
+              <Link to="/staff-login" className="text-sm text-muted-foreground hover:text-brand transition-colors ml-1">
+                Staff access →
+              </Link>
             </div>
           </div>
-          <div className="relative">
-            <div className="aspect-square max-w-md mx-auto relative">
-              <div className="absolute inset-0 gradient-brand rounded-[2.5rem] rotate-6 opacity-20" />
-              <Card className="absolute inset-0 rotate-3 rounded-[2.5rem] p-8 flex flex-col justify-between shadow-2xl overflow-hidden">
-                {hero.card_image_url ? (
-                  <img
-                    src={hero.card_image_url}
-                    alt=""
-                    className="absolute inset-0 w-full h-full object-cover opacity-20"
-                  />
-                ) : null}
-                <div className="relative">
-                  <div className="w-14 h-14 rounded-2xl gradient-brand flex items-center justify-center shadow-brand">
-                    <Car className="w-7 h-7 text-brand-foreground" />
-                  </div>
-                  <h3 className="text-2xl font-bold text-charcoal mt-6">{hero.card_title}</h3>
-                  <p className="text-sm text-charcoal/60 mt-2">{hero.card_subtitle}</p>
+
+          {/* RIGHT — fake dashboard preview */}
+          <div className="relative animate-fade-in">
+            <div className="absolute -inset-4 bg-brand/10 rounded-[2.5rem] blur-2xl" />
+            <Card className="relative glass-strong border-border/40 p-5 shadow-elev rounded-3xl">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2">
+                  <div className="w-2.5 h-2.5 rounded-full bg-destructive/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
+                  <div className="w-2.5 h-2.5 rounded-full bg-brand/70" />
                 </div>
-                <div className="grid grid-cols-2 gap-3 relative">
-                  {[{ l: "Drivers", v: "GrabCar" }, { l: "Riders", v: "GrabFood" }].map((c) => (
-                    <div key={c.l} className="bg-surface-muted rounded-xl p-3">
-                      <div className="text-[10px] uppercase tracking-wider text-charcoal/50">{c.l}</div>
-                      <div className="text-sm font-semibold text-charcoal mt-1">{c.v}</div>
+                <div className="text-[11px] font-mono text-muted-foreground">hub.grabhubpuchong.my</div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                {/* Application progress */}
+                <div className="col-span-2 glass p-4 rounded-2xl">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Application progress</div>
+                      <div className="text-2xl font-display font-bold text-foreground mt-0.5">Step 4 of 6</div>
                     </div>
-                  ))}
+                    <div className="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center shadow-brand">
+                      <Activity className="w-5 h-5 text-brand-foreground" />
+                    </div>
+                  </div>
+                  <div className="mt-3 h-2 rounded-full bg-foreground/5 overflow-hidden">
+                    <div className="h-full gradient-brand-glow" style={{ width: "66%" }} />
+                  </div>
+                  <div className="flex justify-between text-[10px] text-muted-foreground mt-2">
+                    <span>Submitted</span><span>Reviewing</span><span className="text-brand font-semibold">Verification</span><span>Activation</span>
+                  </div>
                 </div>
-              </Card>
+
+                <div className="glass p-3 rounded-2xl">
+                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <ShieldCheck className="w-3 h-3" /> PSV Status
+                  </div>
+                  <div className="mt-1.5 text-lg font-display font-bold text-foreground">Scheduled</div>
+                  <div className="text-[11px] text-brand">Class on 12 Jun · 09:00</div>
+                </div>
+
+                <div className="glass p-3 rounded-2xl">
+                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
+                    <CalendarClock className="w-3 h-3" /> Follow-Up Queue
+                  </div>
+                  <div className="mt-1.5 text-lg font-display font-bold text-foreground">12 due</div>
+                  <div className="text-[11px] text-muted-foreground">3 overdue · 9 today</div>
+                </div>
+
+                <div className="glass p-3 rounded-2xl flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center"><Car className="w-4 h-4" /></div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">GrabCar</div>
+                    <div className="text-sm font-semibold text-foreground">38 active</div>
+                  </div>
+                </div>
+                <div className="glass p-3 rounded-2xl flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-lg bg-brand-glow/15 text-brand-glow flex items-center justify-center"><Bike className="w-4 h-4" /></div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">GrabFood</div>
+                    <div className="text-sm font-semibold text-foreground">21 active</div>
+                  </div>
+                </div>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      {/* ============== 2. APPLICANT PATHWAY ============== */}
+      <section className="container py-20 lg:py-28">
+        <div className="max-w-2xl">
+          <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Applicant pathway</div>
+          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mt-2 leading-tight">
+            Your application journey, simplified
+          </h2>
+          <p className="text-muted-foreground mt-3">
+            Five clear stages so you always know what comes next.
+          </p>
+        </div>
+
+        {/* Desktop horizontal timeline */}
+        <div className="hidden lg:block mt-12">
+          <div className="relative">
+            <div className="absolute top-6 left-0 right-0 h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent" />
+            <div className="grid grid-cols-5 gap-4">
+              {journey.map((s) => (
+                <div key={s.n} className="relative">
+                  <div className="w-12 h-12 rounded-2xl glass-brand flex items-center justify-center text-brand font-display font-bold mx-auto relative z-10">
+                    {s.n}
+                  </div>
+                  <Card className="glass mt-4 p-4 text-center border-border/40">
+                    <div className="font-display font-semibold text-foreground">{s.title}</div>
+                    <p className="text-xs text-muted-foreground mt-1.5 leading-relaxed">{s.desc}</p>
+                  </Card>
+                </div>
+              ))}
             </div>
           </div>
         </div>
+
+        {/* Mobile vertical timeline */}
+        <ol className="lg:hidden mt-10 space-y-4 relative border-l border-border/60 pl-6">
+          {journey.map((s) => (
+            <li key={s.n} className="relative">
+              <span className="absolute -left-[34px] w-10 h-10 rounded-xl glass-brand flex items-center justify-center text-brand font-display font-bold text-xs">{s.n}</span>
+              <Card className="glass p-4 border-border/40">
+                <div className="font-display font-semibold text-foreground">{s.title}</div>
+                <p className="text-xs text-muted-foreground mt-1">{s.desc}</p>
+              </Card>
+            </li>
+          ))}
+        </ol>
       </section>
 
-      {/* STATS */}
-      <section className="container -mt-8 relative z-10">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {stats.map((s) => (
-            <Card key={s.label} className="p-5 shadow-card-hover">
-              <s.icon className="w-5 h-5 text-brand" />
-              <div className="text-2xl font-bold text-charcoal mt-3">{s.value}</div>
-              <div className="text-xs text-charcoal/55 mt-1">{s.label}</div>
+      {/* ============== 3. SERVICE DECISION ============== */}
+      <section className="container pb-20 lg:pb-28">
+        <div className="max-w-2xl">
+          <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Choose your path</div>
+          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mt-2 leading-tight">
+            Choose the support path that matches your goal
+          </h2>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-5 mt-10">
+          {paths.map((p, i) => (
+            <Card
+              key={p.title}
+              className="glass-strong p-7 border-border/40 shadow-card-hover relative overflow-hidden group"
+              style={{ animationDelay: `${i * 80}ms` }}
+            >
+              <div className="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-brand/15 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
+              <div className="relative">
+                <div className="text-[10px] font-semibold uppercase tracking-wider text-brand">{p.tag}</div>
+                <div className="w-12 h-12 mt-3 rounded-2xl gradient-brand text-brand-foreground flex items-center justify-center shadow-brand">
+                  <p.icon className="w-6 h-6" />
+                </div>
+                <h3 className="font-display font-bold text-xl text-foreground mt-5">{p.title}</h3>
+                <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{p.desc}</p>
+                <div className="mt-5 p-3 rounded-xl bg-foreground/[0.03] border border-border/40">
+                  <div className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground">Eligibility hint</div>
+                  <div className="text-xs text-foreground/85 mt-1">{p.eligibility}</div>
+                </div>
+                <Button asChild className="mt-6 w-full gradient-brand shadow-brand hover:opacity-95 font-semibold">
+                  <Link to="/register">Start this path <ArrowRight className="ml-1 w-4 h-4" /></Link>
+                </Button>
+              </div>
             </Card>
           ))}
         </div>
       </section>
 
-      {/* ABOUT */}
-      <section className="container py-20">
-        <div className="max-w-3xl mx-auto text-center">
-          <div className="text-xs font-semibold text-brand uppercase tracking-wider">{about.eyebrow}</div>
-          <h2 className="text-3xl md:text-4xl font-bold text-charcoal mt-3">{about.title}</h2>
-          {about.image_url && (
-            <img
-              src={about.image_url}
-              alt=""
-              className="mt-6 mx-auto rounded-2xl max-h-64 object-cover shadow-card-hover"
-            />
-          )}
-          <p className="text-charcoal/65 mt-4 whitespace-pre-line">
-            {about.body}
-          </p>
-          <Button asChild variant="outline" className="mt-6">
-            <Link to={about.cta_href}>{about.cta_text}</Link>
-          </Button>
-        </div>
-      </section>
-
-      {/* TEAM */}
-      <section className="bg-surface-muted">
-        <div className="container py-16">
-          <div className="text-center mb-10">
-            <div className="text-xs font-semibold text-brand uppercase tracking-wider">Our Team</div>
-            <h2 className="text-3xl font-bold text-charcoal mt-2">People behind your success</h2>
+      {/* ============== 4. TRUST / OPERATIONS ============== */}
+      <section className="relative border-y border-border/60">
+        <div className="absolute inset-0 gradient-sidebar opacity-80" />
+        <div className="container relative py-20">
+          <div className="max-w-2xl">
+            <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Operations</div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mt-2 leading-tight">
+              Built for organized onboarding operations
+            </h2>
           </div>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {team.map((m) => (
-              <Card key={m.name} className="p-5 text-center shadow-card-hover">
-                <div className="w-16 h-16 rounded-full gradient-brand mx-auto flex items-center justify-center text-brand-foreground font-bold text-xl">
-                  {m.name.charAt(0)}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-10">
+            {ops.map((o) => (
+              <Card key={o.title} className="glass p-6 border-border/40 shadow-card-hover">
+                <div className="w-11 h-11 rounded-xl glass-brand flex items-center justify-center text-brand">
+                  <o.icon className="w-5 h-5" />
                 </div>
-                <div className="font-semibold text-charcoal mt-3">{m.name}</div>
-                <div className="text-xs text-charcoal/55 mt-1">{m.role}</div>
+                <div className="font-display font-semibold text-foreground mt-4">{o.title}</div>
+                <p className="text-xs text-muted-foreground mt-2 leading-relaxed">{o.desc}</p>
               </Card>
             ))}
           </div>
         </div>
       </section>
 
-      {/* SERVICES */}
-      <section className="container py-20">
-        <div className="text-center mb-12">
-          <div className="text-xs font-semibold text-brand uppercase tracking-wider">Services</div>
-          <h2 className="text-3xl md:text-4xl font-bold text-charcoal mt-2">Everything you need to get started</h2>
-        </div>
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {services.map((s) => (
-            <Card key={s.title} className="p-6 shadow-card-hover">
-              <div className="w-11 h-11 rounded-xl bg-brand/10 text-brand flex items-center justify-center">
-                <s.icon className="w-5 h-5" />
-              </div>
-              <h3 className="font-semibold text-charcoal mt-4">{s.title}</h3>
-              <p className="text-sm text-charcoal/60 mt-2">{s.desc}</p>
-              <div className="flex gap-2 mt-5">
-                <Button asChild size="sm" className="gradient-brand"><Link to="/register">Start Now</Link></Button>
-                <Button asChild size="sm" variant="ghost"><Link to="/guide">Learn More</Link></Button>
-              </div>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* HOW IT WORKS */}
-      <section className="bg-charcoal text-charcoal-foreground">
-        <div className="container py-20">
-          <div className="text-center mb-12">
-            <div className="text-xs font-semibold text-brand uppercase tracking-wider">How it works</div>
-            <h2 className="text-3xl md:text-4xl font-bold mt-2">A simple 5-step process</h2>
+      {/* ============== 5. BEFORE YOU APPLY ============== */}
+      <section className="container py-20 lg:py-28">
+        <div className="grid lg:grid-cols-[1fr_1.2fr] gap-12 items-center">
+          <div>
+            <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Preparation</div>
+            <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mt-2 leading-tight">
+              Prepare these before starting
+            </h2>
+            <p className="text-muted-foreground mt-4 leading-relaxed">
+              Having these details ready lets you complete the application in a single sitting and avoid back-and-forth with our staff team.
+            </p>
+            <Button asChild variant="outline" className="mt-6">
+              <Link to="/guide">Read full applicant guide</Link>
+            </Button>
           </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            {steps.map((s, i) => (
-              <div key={s.title} className="bg-charcoal-foreground/5 rounded-2xl p-5 border border-charcoal-foreground/10">
-                <div className="text-brand text-xs font-bold">STEP {i + 1}</div>
-                <s.icon className="w-6 h-6 mt-3 text-brand" />
-                <div className="font-semibold mt-3">{s.title}</div>
-              </div>
-            ))}
-          </div>
+          <Card className="glass-strong p-6 lg:p-8 border-border/40">
+            <ul className="grid sm:grid-cols-2 gap-3">
+              {checklist.map((c) => (
+                <li key={c.label} className="flex items-start gap-3 p-3 rounded-xl bg-foreground/[0.03] border border-border/40 hover:border-brand/40 transition-colors">
+                  <div className="w-9 h-9 rounded-lg gradient-brand text-brand-foreground flex items-center justify-center shrink-0">
+                    <c.icon className="w-4 h-4" />
+                  </div>
+                  <div className="text-sm text-foreground/90 leading-snug pt-1.5">{c.label}</div>
+                </li>
+              ))}
+            </ul>
+          </Card>
         </div>
       </section>
 
-      {/* GUIDE */}
-      <section className="container py-20">
-        <div className="text-center mb-12">
-          <div className="text-xs font-semibold text-brand uppercase tracking-wider">Guides</div>
-          <h2 className="text-3xl font-bold text-charcoal mt-2">Read before you register</h2>
-        </div>
-        <div className="grid md:grid-cols-3 gap-5">
-          {guides.map((g) => (
-            <Card key={g.title} className="p-6 shadow-card-hover">
-              <g.icon className="w-6 h-6 text-brand" />
-              <h3 className="font-semibold text-charcoal mt-3">{g.title}</h3>
-              <p className="text-sm text-charcoal/60 mt-2">{g.desc}</p>
-              <Button asChild variant="link" className="px-0 mt-3 text-brand"><Link to="/guide">Read more <ArrowRight className="w-3 h-3 ml-1" /></Link></Button>
-            </Card>
-          ))}
-        </div>
-      </section>
-
-      {/* CTA */}
+      {/* ============== 6. PUBLIC vs STAFF ============== */}
       <section className="container pb-20">
-        <Card className="p-10 md:p-14 gradient-brand text-brand-foreground text-center rounded-3xl">
-          <BookOpen className="w-10 h-10 mx-auto opacity-90" />
-          <h2 className="text-3xl md:text-4xl font-bold mt-4">{cta.title}</h2>
-          <p className="opacity-90 mt-3 max-w-xl mx-auto">{cta.subtitle}</p>
-          <Button asChild size="lg" variant="secondary" className="mt-6 bg-background text-charcoal hover:bg-background/90">
-            <Link to={cta.button_href}>{cta.button_text} <ArrowRight className="ml-1 w-4 h-4" /></Link>
-          </Button>
+        <div className="grid md:grid-cols-2 gap-5">
+          <Card className="glass-strong p-8 border-border/40 relative overflow-hidden group">
+            <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-brand/15 blur-3xl" />
+            <div className="relative">
+              <div className="w-12 h-12 rounded-2xl gradient-brand text-brand-foreground flex items-center justify-center shadow-brand">
+                <UserCheck className="w-6 h-6" />
+              </div>
+              <h3 className="font-display font-bold text-2xl text-foreground mt-5">For Applicants</h3>
+              <p className="text-muted-foreground mt-3 leading-relaxed">
+                Start or continue your registration support process through the public application flow.
+              </p>
+              <Button asChild className="mt-6 gradient-brand shadow-brand hover:opacity-95 font-semibold">
+                <Link to="/register">Apply Now <ArrowRight className="ml-1 w-4 h-4" /></Link>
+              </Button>
+            </div>
+          </Card>
+          <Card className="glass-strong p-8 border-border/40 relative overflow-hidden group">
+            <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-brand-glow/15 blur-3xl" />
+            <div className="relative">
+              <div className="w-12 h-12 rounded-2xl bg-foreground/10 text-foreground flex items-center justify-center border border-border/60">
+                <Briefcase className="w-6 h-6" />
+              </div>
+              <h3 className="font-display font-bold text-2xl text-foreground mt-5">For Staff</h3>
+              <p className="text-muted-foreground mt-3 leading-relaxed">
+                Authorized staff can access dashboards, customer records, follow-ups, PSV scheduling, and operational monitoring.
+              </p>
+              <Button asChild variant="outline" className="mt-6 border-border/70">
+                <Link to="/staff-login">Open Staff Portal <ArrowRight className="ml-1 w-4 h-4" /></Link>
+              </Button>
+            </div>
+          </Card>
+        </div>
+      </section>
+
+      {/* ============== 7. FAQ ============== */}
+      <section className="container pb-20">
+        <div className="max-w-2xl mx-auto text-center">
+          <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">FAQ</div>
+          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mt-2 leading-tight">
+            Answers before you apply
+          </h2>
+        </div>
+        <div className="max-w-2xl mx-auto mt-10 space-y-3">
+          {faqs.map((f, i) => {
+            const open = openFaq === i;
+            return (
+              <Card key={f.q} className={`glass border-border/40 overflow-hidden transition-all ${open ? "shadow-brand/20" : ""}`}>
+                <button
+                  type="button"
+                  onClick={() => setOpenFaq(open ? null : i)}
+                  className="w-full flex items-center justify-between gap-4 p-5 text-left"
+                  aria-expanded={open}
+                >
+                  <span className="font-display font-semibold text-foreground">{f.q}</span>
+                  <ChevronDown className={`w-4 h-4 text-brand shrink-0 transition-transform ${open ? "rotate-180" : ""}`} />
+                </button>
+                {open && (
+                  <div className="px-5 pb-5 -mt-1 text-sm text-muted-foreground leading-relaxed animate-fade-in">
+                    {f.a}
+                  </div>
+                )}
+              </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* ============== 8. FINAL CTA ============== */}
+      <section className="container pb-24">
+        <Card className="relative overflow-hidden rounded-3xl p-10 md:p-16 text-center border-border/40 glass-strong">
+          <div className="absolute inset-0 gradient-brand opacity-90" />
+          <div className="absolute inset-0 [background-image:radial-gradient(circle_at_30%_20%,hsl(var(--brand-glow)/0.5),transparent_50%)]" />
+          <div className="relative">
+            <LineChart className="w-10 h-10 mx-auto text-brand-foreground/90" />
+            <h2 className="text-3xl md:text-4xl font-display font-bold text-brand-foreground mt-4 tracking-tight">
+              Ready to move your application forward?
+            </h2>
+            <p className="text-brand-foreground/85 mt-3 max-w-xl mx-auto">
+              Start with the correct information today so the staff team can assist you faster.
+            </p>
+            <Button asChild size="lg" className="mt-7 h-12 px-7 bg-foreground text-background hover:bg-foreground/90 font-semibold">
+              <Link to="/register">Start Application <ArrowRight className="ml-1.5 w-4 h-4" /></Link>
+            </Button>
+          </div>
         </Card>
       </section>
     </>
