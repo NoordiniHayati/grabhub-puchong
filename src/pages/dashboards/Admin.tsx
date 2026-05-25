@@ -226,15 +226,18 @@ const AllCustomersPage = () => {
   const initialCustomerId = searchParams.get("customer");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-charcoal">All customer data</h1>
-          <p className="text-sm text-muted-foreground">
-            CRM workspace · {data.length} records · {mineCount} assigned to you · others are read-only.
+          <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Operations workspace</div>
+          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground mt-1">Applicant Operations Board</h1>
+          <p className="text-sm text-muted-foreground mt-1 max-w-2xl">
+            Monitor registrations, follow-ups, priorities, and assigned workload from one operational view. {data.length} records · {mineCount} assigned to you.
           </p>
         </div>
-        <Button variant="outline" onClick={refetch} disabled={loading}>Refresh</Button>
+        <div className="flex items-center gap-2">
+          <Button variant="outline" onClick={refetch} disabled={loading}>Refresh</Button>
+        </div>
       </div>
       <AllCustomersTable
         rows={data}
@@ -257,13 +260,12 @@ const ContactsPage = () => {
   const [focusBolt, setFocusBolt] = useState(false);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-charcoal">Contact list</h1>
-          <p className="text-sm text-muted-foreground">
-            Communication workspace for your assigned customers.
-          </p>
+          <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Communication workspace</div>
+          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground mt-1">Follow-Up Command Center</h1>
+          <p className="text-sm text-muted-foreground mt-1">Daily outreach queue for your assigned applicants — triage, contact, and reschedule from a single view.</p>
         </div>
         <Button variant="outline" onClick={refetch} disabled={loading}>Refresh</Button>
       </div>
