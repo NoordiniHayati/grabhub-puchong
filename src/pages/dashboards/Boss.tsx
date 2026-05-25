@@ -170,12 +170,13 @@ const Overview = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between flex-wrap gap-3">
         <div>
-          <h1 className="text-2xl font-bold text-charcoal">Management overview</h1>
-          <p className="text-sm text-muted-foreground">High-level KPIs across the operation.</p>
+          <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Leadership console</div>
+          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground mt-1">Operations Command Overview</h1>
+          <p className="text-sm text-muted-foreground mt-1">Real-time view of applicants, admin workload, and operational health.</p>
         </div>
         <div className="flex items-center gap-3">
           {loading && <Loader2 className="w-4 h-4 animate-spin text-brand" />}
-          <Button className="gradient-brand" onClick={handleExport} disabled={exporting || loading}>
+          <Button className="gradient-brand shadow-brand" onClick={handleExport} disabled={exporting || loading}>
             {exporting ? <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> : <Download className="w-3.5 h-3.5 mr-1.5" />}
             Export Report
           </Button>
@@ -189,12 +190,12 @@ const Overview = () => {
       )}
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="Total Customers" value={v("totalCustomers")} icon={Users} />
+        <StatCard label="Total Applicants" value={v("totalCustomers")} icon={Users} />
         <StatCard label="New Applications" value={v("newApps")} icon={TrendingUp} accent="charcoal" />
-        <StatCard label="Reactivations" value={v("reactivations")} icon={Clock} />
-        <StatCard label="Completed Cases" value={v("completed")} icon={BarChart3} accent="muted" />
-        <StatCard label="Pending Cases" value={v("pending")} icon={AlertTriangle} />
-        <StatCard label="To Contact" value={v("toContact")} icon={Clock} accent="charcoal" />
+        <StatCard label="Reactivation Cases" value={v("reactivations")} icon={Clock} />
+        <StatCard label="Completed Applications" value={v("completed")} icon={BarChart3} accent="muted" />
+        <StatCard label="Pending Case Actions" value={v("pending")} icon={AlertTriangle} />
+        <StatCard label="Today's Contact Queue" value={v("toContact")} icon={Clock} accent="charcoal" />
         <StatCard label="Active Admins" value={v("activeAdmins")} icon={UsersRound} />
         <StatCard label="Admins on Leave" value={v("adminsOnLeave")} icon={CalendarCheck} accent="muted" />
       </div>

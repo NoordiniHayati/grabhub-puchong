@@ -407,11 +407,12 @@ export const CustomerDetailDrawer = ({
           <SheetHeader className="p-6 pb-4 space-y-2">
             <div className="flex items-start justify-between gap-3 flex-wrap">
               <div className="min-w-0">
-                <SheetTitle className="text-xl text-charcoal truncate">
-                  {customer.full_name ?? "Unnamed customer"}
+                <div className="text-[10px] font-semibold text-brand uppercase tracking-wider">Applicant Case File</div>
+                <SheetTitle className="text-xl font-display text-foreground truncate mt-0.5">
+                  {customer.full_name ?? "Unnamed applicant"}
                 </SheetTitle>
                 <SheetDescription className="font-mono text-xs">
-                  {customer.applicant_id ?? "—"} · {customer.phone_number ?? "—"}
+                  {customer.applicant_id ?? "—"} · {customer.phone_number ?? "—"} · {customer.user_role ?? "—"}
                 </SheetDescription>
               </div>
               {editable ? (
