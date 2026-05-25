@@ -11,7 +11,7 @@ import {
   Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
 } from "@/components/ui/select";
 import {
-  Loader2, Search, X, Pencil,
+  Loader2, Search, X, Pencil, MessageCircle,
 } from "lucide-react";
 import {
   Customer, statusBadgeClass, priorityBadgeClass, isOverdue, isToday,
@@ -19,6 +19,7 @@ import {
 } from "@/lib/customers";
 import { CustomerDetailDrawer } from "./CustomerDetailDrawer";
 import { QuickDateTabs, QuickDateRange, inQuickRange } from "./QuickDateTabs";
+import { WhatsAppTemplateDialog } from "./WhatsAppTemplateDialog";
 import { cn } from "@/lib/utils";
 
 const matchesService = (role: string | null | undefined, key: "grabcar" | "grabfood") => {
@@ -70,6 +71,7 @@ export const MyCustomersTable = ({ rows, loading, error, refetch, initialCustome
   const [quickAccount, setQuickAccount] = useState<"all" | "new" | "reactivation">("all");
   const [page, setPage] = useState(1);
   const [details, setDetails] = useState<Customer | null>(null);
+  const [waRow, setWaRow] = useState<Customer | null>(null);
   const [autoOpened, setAutoOpened] = useState<string | null>(null);
 
   if (initialCustomerId && initialCustomerId !== autoOpened && !details) {
@@ -384,7 +386,16 @@ export const MyCustomersTable = ({ rows, loading, error, refetch, initialCustome
                         className="text-right sticky right-0 bg-card shadow-[-4px_0_8px_-4px_hsl(var(--foreground)/0.06)]"
                         onClick={(e) => e.stopPropagation()}
                       >
-                        <div className="flex justify-end">
+                        <div className="flex justify-end gap-1">
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            disabled={!c.phone_number}
+                            onClick={() => setWaRow(c)}
+                            title="Send WhatsApp message from template"
+                          >
+                            <MessageCircle className="w-3.5 h-3.5" />
+                          </Button>
                           <Button
                             size="sm"
                             className="bg-brand text-brand-foreground hover:bg-brand/90"
@@ -421,6 +432,12 @@ export const MyCustomersTable = ({ rows, loading, error, refetch, initialCustome
         onOpenChange={(o) => !o && setDetails(null)}
         editable
         onSaved={refetch}
+      />
+      <WhatsAppTemplateDialog
+        customer={waRow}
+        open={!!waRow}
+        onOpenChange={(o) => !o && setWaRow(null)}
+        onUpdated={refetch}
       />
     </div>
   );
