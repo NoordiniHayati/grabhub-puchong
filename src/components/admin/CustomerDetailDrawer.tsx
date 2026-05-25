@@ -918,6 +918,12 @@ export const CustomerDetailDrawer = ({
           </Tabs>
         </div>
       </SheetContent>
+      <WhatsAppTemplateDialog
+        customer={customer}
+        open={waOpen}
+        onOpenChange={setWaOpen}
+        onUpdated={onSaved}
+      />
     </Sheet>
   );
 };
