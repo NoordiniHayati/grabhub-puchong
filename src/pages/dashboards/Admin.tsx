@@ -184,24 +184,25 @@ const MyCustomersPage = () => {
   }, [data]);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div className="flex items-start justify-between gap-4 flex-wrap">
         <div>
-          <h1 className="text-2xl font-bold text-charcoal">My customer data</h1>
-          <p className="text-sm text-muted-foreground">
-            Your active CRM workspace · {stats.total} assigned customers.
+          <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">My applicant workspace</div>
+          <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground mt-1">My Active Caseload</h1>
+          <p className="text-sm text-muted-foreground mt-1">
+            {stats.total} applicants currently under your responsibility · monitor follow-ups, priorities and workflow.
           </p>
         </div>
         <Button variant="outline" onClick={refetch} disabled={loading}>Refresh</Button>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
-        <StatCard label="Total" value={loading ? "…" : stats.total} icon={Users} />
-        <StatCard label="Due today" value={loading ? "…" : stats.today} icon={Clock} accent="charcoal" />
+        <StatCard label="Total Caseload" value={loading ? "…" : stats.total} icon={Users} />
+        <StatCard label="Today's Queue" value={loading ? "…" : stats.today} icon={Clock} accent="charcoal" />
         <StatCard label="Overdue" value={loading ? "…" : stats.overdue} icon={AlertCircle} accent="muted" />
-        <StatCard label="Urgent / walk-in" value={loading ? "…" : stats.urgent} icon={CalendarClock} />
-        <StatCard label="Pending" value={loading ? "…" : stats.pending} icon={ClipboardList} accent="muted" />
-        <StatCard label="Completed" value={loading ? "…" : stats.completed} icon={CheckCircle2} />
+        <StatCard label="Walk-In Priority" value={loading ? "…" : stats.urgent} icon={CalendarClock} />
+        <StatCard label="Pending Case Actions" value={loading ? "…" : stats.pending} icon={ClipboardList} accent="muted" />
+        <StatCard label="Completed Applications" value={loading ? "…" : stats.completed} icon={CheckCircle2} />
       </div>
 
       <MyCustomersTable
