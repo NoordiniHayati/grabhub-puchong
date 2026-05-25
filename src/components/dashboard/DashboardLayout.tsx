@@ -63,13 +63,13 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
           </button>
         </div>
         {!collapsed && (
-          <div className="px-5 py-4 border-b border-charcoal-foreground/10">
-            <div className="text-[10px] uppercase tracking-wider text-charcoal-foreground/40">Role</div>
-            <div className="text-sm font-semibold mt-0.5">{roleLabel}</div>
+          <div className="px-5 py-4 border-b border-border/60">
+            <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Role</div>
+            <div className="text-sm font-display font-semibold mt-0.5 text-gradient-brand">{roleLabel}</div>
           </div>
         )}
         <TooltipProvider delayDuration={0}>
-          <nav className={`flex-1 overflow-y-auto py-4 ${collapsed ? "px-2 space-y-3" : "px-3 space-y-1"}`}>
+          <nav className={`flex-1 overflow-y-auto py-4 ${collapsed ? "px-2 space-y-2" : "px-3 space-y-1"}`}>
             {items.map((it) => {
               const link = (
                 <NavLink
