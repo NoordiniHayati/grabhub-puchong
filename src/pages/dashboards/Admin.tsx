@@ -52,16 +52,17 @@ const Overview = () => {
   const walkIns = data.filter((c) => c.priority_status === "walk_in" || c.priority_status === "urgent");
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       <div>
-        <h1 className="text-2xl font-bold text-charcoal">Welcome back</h1>
-        <p className="text-sm text-muted-foreground">Here's what needs your attention today.</p>
+        <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Operations workspace</div>
+        <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground mt-1">My Work Log</h1>
+        <p className="text-sm text-muted-foreground mt-1">Today's priorities, follow-ups, and case movement from your assigned caseload.</p>
       </div>
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard label="My Customers" value={loading ? "…" : data.length} icon={Users} />
-        <StatCard label="Today Follow-ups" value={loading ? "…" : todayCount} icon={Clock} accent="charcoal" />
-        <StatCard label="Walk-ins / Urgent" value={loading ? "…" : walkIns.length} icon={UserCheck} />
-        <StatCard label="Overdue" value={loading ? "…" : overdueCount} icon={AlertCircle} accent="muted" />
+        <StatCard label="My Active Caseload" value={loading ? "…" : data.length} icon={Users} />
+        <StatCard label="Today's Contact Queue" value={loading ? "…" : todayCount} icon={Clock} accent="charcoal" />
+        <StatCard label="Walk-In Priority Lane" value={loading ? "…" : walkIns.length} icon={UserCheck} />
+        <StatCard label="Overdue Follow-Ups" value={loading ? "…" : overdueCount} icon={AlertCircle} accent="muted" />
       </div>
 
       {error && (
@@ -69,25 +70,28 @@ const Overview = () => {
       )}
 
       <div className="grid lg:grid-cols-2 gap-5">
-        <Card className="p-6">
+        <Card className="glass p-6 border-border/40">
           <div className="flex justify-between items-center mb-4">
-            <h3 className="font-semibold text-charcoal">Today's & overdue follow-ups</h3>
-            <Badge variant="outline">{followups.length}</Badge>
+            <div>
+              <h3 className="font-display font-semibold text-foreground">Today's Contact Queue</h3>
+              <p className="text-xs text-muted-foreground">Cases needing outreach today or already overdue.</p>
+            </div>
+            <Badge variant="outline" className="bg-brand/10 text-brand border-brand/30">{followups.length}</Badge>
           </div>
           {loading ? (
             <div className="py-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand" /></div>
           ) : followups.length === 0 ? (
-            <div className="text-sm text-muted-foreground py-4">Nothing due. You're all caught up.</div>
+            <div className="text-sm text-muted-foreground py-6 text-center">Inbox zero — no follow-ups due right now.</div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {followups.slice(0, 6).map((c) => {
                 const overdue = isOverdue(c.next_follow_up_date);
                 return (
-                  <div key={c.id} className={`flex items-center justify-between p-3 rounded-lg border ${overdue ? "border-destructive/40 bg-destructive/5" : "border-border"}`}>
+                  <div key={c.id} className={`flex items-center justify-between p-3 rounded-xl border transition-colors ${overdue ? "border-destructive/40 bg-destructive/10" : "border-border/50 bg-foreground/[0.02] hover:border-brand/40"}`}>
                     <div className="min-w-0">
-                      <div className="font-medium text-sm text-charcoal truncate">{c.full_name ?? "—"}</div>
+                      <div className="font-medium text-sm text-foreground truncate">{c.full_name ?? "—"}</div>
                       <div className={`text-xs ${overdue ? "text-destructive" : "text-muted-foreground"}`}>
-                        {overdue ? "Overdue · " : "Today · "}{c.applicant_id ?? c.phone_number}
+                        {overdue ? "Overdue · " : "Due today · "}{c.applicant_id ?? c.phone_number}
                       </div>
                     </div>
                     <div className="flex gap-1 shrink-0">
@@ -101,24 +105,29 @@ const Overview = () => {
           )}
         </Card>
 
-        <Card className="p-6">
-          <h3 className="font-semibold text-charcoal mb-4">Recent customer updates</h3>
+        <Card className="glass p-6 border-border/40">
+          <div className="flex justify-between items-center mb-4">
+            <div>
+              <h3 className="font-display font-semibold text-foreground">Latest Case Movement</h3>
+              <p className="text-xs text-muted-foreground">Most recent updates across your caseload.</p>
+            </div>
+          </div>
           {loading ? (
             <div className="py-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand" /></div>
           ) : data.length === 0 ? (
-            <div className="text-sm text-muted-foreground py-4">No customers assigned yet.</div>
+            <div className="text-sm text-muted-foreground py-6 text-center">No cases assigned yet.</div>
           ) : (
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               {data.slice(0, 5).map((c) => (
-                <div key={c.id} className="flex items-start gap-3 p-3 rounded-lg bg-surface-muted">
-                  <div className="w-8 h-8 rounded-full gradient-brand shrink-0 flex items-center justify-center text-brand-foreground text-xs font-semibold">
+                <div key={c.id} className="flex items-start gap-3 p-3 rounded-xl bg-foreground/[0.02] border border-border/40">
+                  <div className="w-9 h-9 rounded-xl gradient-brand shrink-0 flex items-center justify-center text-brand-foreground text-xs font-bold shadow-brand">
                     {c.full_name?.charAt(0).toUpperCase() ?? "?"}
                   </div>
                   <div className="text-sm flex-1 min-w-0">
-                    <div className="font-medium text-charcoal truncate">{c.full_name ?? "—"}</div>
-                    <div className="text-xs text-muted-foreground mt-0.5">
-                      <Badge variant="outline" className={statusBadgeClass(c.customer_status)}>{c.customer_status ?? "new"}</Badge>
-                      <span className="ml-2">{c.user_role ?? ""}</span>
+                    <div className="font-medium text-foreground truncate">{c.full_name ?? "—"}</div>
+                    <div className="text-xs text-muted-foreground mt-1 flex items-center gap-2 flex-wrap">
+                      <Badge variant="outline" className={statusBadgeClass(c.customer_status)}>{(c.customer_status ?? "new").replace(/_/g, " ")}</Badge>
+                      <span>{c.user_role ?? ""}</span>
                     </div>
                   </div>
                 </div>
@@ -128,15 +137,18 @@ const Overview = () => {
         </Card>
       </div>
 
-      <Card className="p-6">
+      <Card className="glass p-6 border-border/40">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="font-semibold text-charcoal">Walk-in / priority customers</h3>
-          <Badge variant="outline">{walkIns.length}</Badge>
+          <div>
+            <h3 className="font-display font-semibold text-foreground">Walk-In Priority Lane</h3>
+            <p className="text-xs text-muted-foreground">High-priority applicants and walk-in cases needing attention.</p>
+          </div>
+          <Badge variant="outline" className="bg-amber-500/10 text-amber-400 border-amber-500/30">{walkIns.length}</Badge>
         </div>
         {loading ? (
           <div className="py-6 flex justify-center"><Loader2 className="w-5 h-5 animate-spin text-brand" /></div>
         ) : walkIns.length === 0 ? (
-          <div className="text-sm text-muted-foreground">No walk-in or urgent customers right now.</div>
+          <div className="text-sm text-muted-foreground py-6 text-center">No walk-in or urgent applicants in your lane.</div>
         ) : (
           <CustomerTable rows={walkIns} loading={false} error={null} canEdit={(c) => c.admin_in_charge === myId} onEdit={setActive} />
         )}
