@@ -38,7 +38,7 @@ const MfaSetup = () => {
         navigate("/mfa-verify", { replace: true });
         return;
       }
-      const unverified = list?.totp?.filter((f) => f.status === "unverified") ?? [];
+      const unverified = list?.totp?.filter((f) => (f.status as string) !== "verified") ?? [];
       for (const f of unverified) {
         await supabase.auth.mfa.unenroll({ factorId: f.id });
       }
