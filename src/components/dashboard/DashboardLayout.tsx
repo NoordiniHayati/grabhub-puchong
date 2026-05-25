@@ -99,7 +99,7 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
               );
             })}
           </nav>
-          <div className={`border-t border-charcoal-foreground/10 ${collapsed ? "p-2" : "p-3"}`}>
+          <div className={`border-t border-border/60 ${collapsed ? "p-2" : "p-3"}`}>
             {collapsed ? (
               <Tooltip>
                 <TooltipTrigger asChild>
@@ -108,7 +108,7 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
                     size="icon"
                     disabled={signingOut}
                     onClick={handleSignOut}
-                    className="w-full text-charcoal-foreground/70 hover:text-charcoal-foreground hover:bg-charcoal-foreground/5"
+                    className="w-full text-muted-foreground hover:text-foreground hover:bg-foreground/5"
                     aria-label="Sign out"
                   >
                     {signingOut ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
@@ -121,7 +121,7 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
                 variant="ghost"
                 disabled={signingOut}
                 onClick={handleSignOut}
-                className="w-full justify-start text-charcoal-foreground/70 hover:text-charcoal-foreground hover:bg-charcoal-foreground/5"
+                className="w-full justify-start text-muted-foreground hover:text-foreground hover:bg-foreground/5"
               >
                 {signingOut ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <LogOut className="w-4 h-4 mr-2" />}
                 {signingOut ? "Signing out..." : "Sign out"}
