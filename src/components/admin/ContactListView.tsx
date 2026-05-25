@@ -351,10 +351,14 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
                   >
                     <ExternalLink className="w-3 h-3 mr-1" /> Bolt Link
                   </Button>
-                  <Button asChild size="sm" variant="outline" disabled={noPhone}>
-                    <a href={waLink(c.phone_number)} target="_blank" rel="noreferrer">
-                      <MessageCircle className="w-3 h-3 mr-1" /> WhatsApp
-                    </a>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    disabled={noPhone}
+                    onClick={() => { setWaRow(c); setWaOpen(true); }}
+                    title="Send WhatsApp message from template"
+                  >
+                    <MessageCircle className="w-3 h-3 mr-1" /> WhatsApp
                   </Button>
                 </div>
 
