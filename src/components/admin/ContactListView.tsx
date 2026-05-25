@@ -425,6 +425,13 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <WhatsAppTemplateDialog
+        customer={waRow}
+        open={waOpen}
+        onOpenChange={(o) => { setWaOpen(o); if (!o) setWaRow(null); }}
+        onUpdated={refetch}
+      />
     </div>
   );
 };
