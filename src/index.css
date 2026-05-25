@@ -1,107 +1,69 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* Definition of the design system. All colors, gradients, fonts, etc should be defined here. 
-All colors MUST be HSL.
-*/
+/* ============================================================
+   GRAB HUB — Dark Green Premium Enterprise Theme
+   All colors HSL. Dark-first. Glassmorphism native.
+   ============================================================ */
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 220 18% 12%;
+    /* Page surfaces */
+    --background: 160 28% 5%;
+    --foreground: 150 12% 96%;
 
-    --brand: 145 63% 42%;
-    --brand-foreground: 0 0% 100%;
-    --brand-dark: 150 70% 28%;
-    --brand-glow: 145 70% 55%;
-    --charcoal: 220 18% 14%;
-    --charcoal-foreground: 0 0% 98%;
-    --surface: 220 20% 98%;
-    --surface-muted: 220 16% 95%;
+    --surface: 160 24% 7%;
+    --surface-muted: 160 20% 11%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    /* Brand — Grab green */
+    --brand: 145 78% 48%;
+    --brand-foreground: 160 40% 6%;
+    --brand-dark: 150 70% 26%;
+    --brand-glow: 145 95% 62%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    /* "Charcoal" is now the LIGHT primary text token (legacy name,
+       so text-charcoal headings stay readable across the dark UI).
+       bg-charcoal becomes an inverted light panel (kept only in
+       components that intentionally opt in). */
+    --charcoal: 150 12% 96%;
+    --charcoal-foreground: 160 30% 8%;
 
-    --primary: 145 63% 42%;
-    --primary-foreground: 0 0% 100%;
+    /* Cards / popovers */
+    --card: 160 22% 9%;
+    --card-foreground: 150 12% 96%;
+    --popover: 160 26% 7%;
+    --popover-foreground: 150 12% 96%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    /* Semantic */
+    --primary: 145 78% 48%;
+    --primary-foreground: 160 40% 6%;
+    --secondary: 160 18% 14%;
+    --secondary-foreground: 150 12% 96%;
+    --muted: 160 18% 14%;
+    --muted-foreground: 150 8% 65%;
+    --accent: 160 22% 16%;
+    --accent-foreground: 150 12% 96%;
+    --destructive: 0 78% 58%;
+    --destructive-foreground: 0 0% 98%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --border: 160 16% 18%;
+    --input: 160 18% 14%;
+    --ring: 145 78% 48%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --radius: 0.875rem;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 222.2 84% 4.9%;
-
-    --radius: 0.5rem;
-
-    --sidebar-background: 0 0% 98%;
-
-    --sidebar-foreground: 240 5.3% 26.1%;
-
-    --sidebar-primary: 240 5.9% 10%;
-
-    --sidebar-primary-foreground: 0 0% 98%;
-
-    --sidebar-accent: 240 4.8% 95.9%;
-
-    --sidebar-accent-foreground: 240 5.9% 10%;
-
-    --sidebar-border: 220 13% 91%;
-
-    --sidebar-ring: 217.2 91.2% 59.8%;
-  }
-
-  .dark {
-    --background: 222.2 84% 4.9%;
-    --foreground: 210 40% 98%;
-
-    --card: 222.2 84% 4.9%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 222.2 84% 4.9%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 210 40% 98%;
-    --primary-foreground: 222.2 47.4% 11.2%;
-
-    --secondary: 217.2 32.6% 17.5%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
-
-    --accent: 217.2 32.6% 17.5%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 212.7 26.8% 83.9%;
-    --sidebar-background: 240 5.9% 10%;
-    --sidebar-foreground: 240 4.8% 95.9%;
-    --sidebar-primary: 224.3 76.3% 48%;
-    --sidebar-primary-foreground: 0 0% 100%;
-    --sidebar-accent: 240 3.7% 15.9%;
-    --sidebar-accent-foreground: 240 4.8% 95.9%;
-    --sidebar-border: 240 3.7% 15.9%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    /* Dashboard sidebar (dark green gradient) */
+    --sidebar-background: 160 32% 5%;
+    --sidebar-foreground: 150 10% 90%;
+    --sidebar-primary: 145 78% 48%;
+    --sidebar-primary-foreground: 160 40% 6%;
+    --sidebar-accent: 160 22% 12%;
+    --sidebar-accent-foreground: 150 12% 96%;
+    --sidebar-border: 160 18% 14%;
+    --sidebar-ring: 145 78% 48%;
   }
 }
 
@@ -110,29 +72,110 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html, body, #root {
+    min-height: 100vh;
+  }
+
   body {
     @apply bg-background text-foreground;
     font-family: 'Inter', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(ellipse 80% 50% at 20% -10%, hsl(145 78% 48% / 0.10), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 100% 0%, hsl(145 95% 62% / 0.07), transparent 60%),
+      radial-gradient(ellipse 60% 40% at 50% 110%, hsl(150 70% 26% / 0.10), transparent 60%);
+    background-attachment: fixed;
   }
+
+  h1, h2, h3, h4 {
+    font-family: 'Space Grotesk', 'Inter', system-ui, sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  /* Subtle scrollbars */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: hsl(var(--border)); border-radius: 8px; }
+  ::-webkit-scrollbar-thumb:hover { background: hsl(var(--brand) / 0.5); }
 }
 
 @layer utilities {
+  /* ---------- Gradients ---------- */
   .gradient-brand {
     background: linear-gradient(135deg, hsl(var(--brand)), hsl(var(--brand-dark)));
   }
+  .gradient-brand-glow {
+    background: linear-gradient(135deg, hsl(var(--brand-glow)), hsl(var(--brand)) 60%, hsl(var(--brand-dark)));
+  }
   .gradient-hero {
-    background: radial-gradient(ellipse at top right, hsl(var(--brand) / 0.12), transparent 60%),
-                radial-gradient(ellipse at bottom left, hsl(var(--brand-glow) / 0.08), transparent 60%);
+    background:
+      radial-gradient(ellipse at top right, hsl(var(--brand) / 0.22), transparent 55%),
+      radial-gradient(ellipse at bottom left, hsl(var(--brand-glow) / 0.14), transparent 55%),
+      linear-gradient(180deg, hsl(160 30% 6%), hsl(160 28% 5%));
   }
-  .shadow-brand {
-    box-shadow: 0 10px 30px -10px hsl(var(--brand) / 0.4);
+  .gradient-sidebar {
+    background: linear-gradient(180deg, hsl(160 35% 5%) 0%, hsl(160 28% 7%) 100%);
   }
-  .shadow-card-hover {
-    transition: all 0.3s ease;
+  .gradient-surface {
+    background: linear-gradient(180deg, hsl(var(--surface)) 0%, hsl(var(--background)) 100%);
   }
+  .text-gradient-brand {
+    background: linear-gradient(135deg, hsl(var(--brand-glow)), hsl(var(--brand)));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* ---------- Shadows ---------- */
+  .shadow-brand { box-shadow: 0 12px 40px -10px hsl(var(--brand) / 0.5); }
+  .shadow-glass { box-shadow: 0 8px 32px -8px hsl(160 80% 4% / 0.6), inset 0 1px 0 0 hsl(0 0% 100% / 0.04); }
+  .shadow-elev  { box-shadow: 0 20px 50px -20px hsl(160 80% 3% / 0.8); }
+
+  /* ---------- Glassmorphism ---------- */
+  .glass {
+    background: linear-gradient(135deg, hsl(160 22% 11% / 0.72), hsl(160 24% 8% / 0.6));
+    backdrop-filter: blur(18px) saturate(140%);
+    -webkit-backdrop-filter: blur(18px) saturate(140%);
+    border: 1px solid hsl(0 0% 100% / 0.06);
+  }
+  .glass-strong {
+    background: linear-gradient(135deg, hsl(160 24% 13% / 0.85), hsl(160 26% 9% / 0.78));
+    backdrop-filter: blur(24px) saturate(150%);
+    -webkit-backdrop-filter: blur(24px) saturate(150%);
+    border: 1px solid hsl(0 0% 100% / 0.08);
+  }
+  .glass-brand {
+    background:
+      radial-gradient(ellipse at top left, hsl(var(--brand) / 0.18), transparent 60%),
+      linear-gradient(135deg, hsl(160 22% 11% / 0.78), hsl(160 24% 8% / 0.7));
+    backdrop-filter: blur(20px) saturate(140%);
+    border: 1px solid hsl(var(--brand) / 0.18);
+  }
+
+  /* ---------- Hover ---------- */
+  .shadow-card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease; }
   .shadow-card-hover:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 12px 24px -12px hsl(220 18% 12% / 0.15);
+    transform: translateY(-3px);
+    box-shadow: 0 18px 40px -18px hsl(var(--brand) / 0.35);
+    border-color: hsl(var(--brand) / 0.35);
   }
+  .hover-glow:hover { box-shadow: 0 0 0 1px hsl(var(--brand) / 0.5), 0 12px 40px -10px hsl(var(--brand) / 0.4); }
+
+  /* ---------- Animations ---------- */
+  @keyframes fade-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @keyframes scale-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: scale(1); } }
+  @keyframes slide-up { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+  @keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+  @keyframes pulse-brand {
+    0%, 100% { box-shadow: 0 0 0 0 hsl(var(--brand) / 0.5); }
+    50%      { box-shadow: 0 0 0 12px hsl(var(--brand) / 0); }
+  }
+
+  .animate-fade-in  { animation: fade-in .4s ease-out both; }
+  .animate-scale-in { animation: scale-in .3s ease-out both; }
+  .animate-slide-up { animation: slide-up .5s cubic-bezier(.2,.7,.2,1) both; }
+  .animate-pulse-brand { animation: pulse-brand 2s ease-out infinite; }
+
+  /* Page transition */
+  .page-enter { animation: fade-in .35s ease-out both; }
 }
