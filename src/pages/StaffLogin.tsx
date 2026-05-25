@@ -12,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const StaffLogin = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading } = useAuth();
+  const { user, profile, loading: authLoading, aal, nextAal } = useAuth();
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -21,15 +21,26 @@ const StaffLogin = () => {
 
   // Auto-redirect if already signed in with valid profile
   useEffect(() => {
-    if (!authLoading && user && profile && profile.status === "active" && profile.account_locked !== true) {
-      if (profile.first_login_completed === false) {
-        navigate("/first-time-password-change", { replace: true });
-        return;
-      }
-      const path = ROLE_TO_PATH[profile.role as StaffRole];
-      if (path) navigate(path, { replace: true });
+    if (authLoading) return;
+    if (!user || !profile) return;
+    if (profile.status !== "active" || profile.account_locked === true) return;
+    if (profile.first_login_completed === false) {
+      navigate("/first-time-password-change", { replace: true });
+      return;
     }
-  }, [authLoading, user, profile, navigate]);
+    // MFA gating
+    if (nextAal === "aal2" && aal !== "aal2") {
+      navigate("/mfa-verify", { replace: true });
+      return;
+    }
+    if (nextAal === "aal1" && aal === "aal1") {
+      // No factors enrolled yet
+      navigate("/mfa-setup", { replace: true });
+      return;
+    }
+    const path = ROLE_TO_PATH[profile.role as StaffRole];
+    if (path) navigate(path, { replace: true });
+  }, [authLoading, user, profile, aal, nextAal, navigate]);
 
   // Show locked notice when redirected here due to lock
   useEffect(() => {
@@ -98,6 +109,21 @@ const StaffLogin = () => {
 
     if (prof.first_login_completed === false) {
       navigate("/first-time-password-change", { replace: true });
+      return;
+    }
+
+    // MFA branching
+    const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const { data: factorsData } = await supabase.auth.mfa.listFactors();
+    const hasVerifiedTotp = !!factorsData?.totp?.find((f) => (f.status as string) === "verified");
+
+    if (!hasVerifiedTotp) {
+      navigate("/mfa-setup", { replace: true });
+      return;
+    }
+
+    if (aalData?.currentLevel !== "aal2") {
+      navigate("/mfa-verify", { replace: true });
       return;
     }
 
