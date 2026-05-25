@@ -273,6 +273,7 @@ export const CustomerDetailDrawer = ({
   const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<string>(initialTab ?? "overview");
   const boltUrlRef = useRef<HTMLInputElement | null>(null);
+  const [waOpen, setWaOpen] = useState(false);
 
   useEffect(() => {
     if (open) setActiveTab(initialTab ?? "overview");
