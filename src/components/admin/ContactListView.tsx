@@ -166,22 +166,36 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
 
   return (
     <div className="space-y-5">
+      {/* Daily follow-up summary header */}
+      <Card className="glass-strong p-5 border-border/40 relative overflow-hidden">
+        <div className="absolute -top-16 -right-16 w-56 h-56 rounded-full bg-brand/15 blur-3xl" />
+        <div className="relative flex items-start justify-between gap-4 flex-wrap">
+          <div>
+            <div className="text-[11px] font-semibold text-brand uppercase tracking-wider">Today at a glance</div>
+            <h3 className="text-lg font-display font-bold text-foreground mt-1">
+              {counts.today} due today · {counts.overdue} overdue · {counts.upcoming} upcoming
+            </h3>
+            <p className="text-xs text-muted-foreground mt-1">{counts.total} applicants in your follow-up queue.</p>
+          </div>
+        </div>
+      </Card>
+
       {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3">
-        <SummaryCard label="Contactable" value={counts.total} tone="brand" />
-        <SummaryCard label="Due today" value={counts.today} tone="amber" />
+        <SummaryCard label="In Queue" value={counts.total} tone="brand" />
+        <SummaryCard label="Due Today" value={counts.today} tone="amber" />
         <SummaryCard label="Overdue" value={counts.overdue} tone="destructive" />
-        <SummaryCard label="No follow-up" value={counts.none} tone="muted" />
-        <SummaryCard label="Contacted" value={counts.contacted} tone="brand" />
+        <SummaryCard label="No Follow-Up Set" value={counts.none} tone="muted" />
+        <SummaryCard label="Case Completed" value={counts.contacted} tone="brand" />
       </div>
 
-      {/* Tabs */}
+      {/* Segmented tabs */}
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabKey)}>
         <TabsList className="flex-wrap h-auto">
-          <TabsTrigger value="today">Today <Badge variant="outline" className="ml-2">{counts.today}</Badge></TabsTrigger>
+          <TabsTrigger value="today">Due Today <Badge variant="outline" className="ml-2">{counts.today}</Badge></TabsTrigger>
           <TabsTrigger value="overdue">Overdue <Badge variant="outline" className="ml-2">{counts.overdue}</Badge></TabsTrigger>
           <TabsTrigger value="upcoming">Upcoming <Badge variant="outline" className="ml-2">{counts.upcoming}</Badge></TabsTrigger>
-          <TabsTrigger value="none">No date <Badge variant="outline" className="ml-2">{counts.none}</Badge></TabsTrigger>
+          <TabsTrigger value="none">No Follow-Up Set <Badge variant="outline" className="ml-2">{counts.none}</Badge></TabsTrigger>
           <TabsTrigger value="all">All <Badge variant="outline" className="ml-2">{counts.total}</Badge></TabsTrigger>
         </TabsList>
       </Tabs>
