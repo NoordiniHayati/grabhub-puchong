@@ -14,6 +14,8 @@ import Articles from "./pages/Articles";
 import Contact from "./pages/Contact";
 import StaffLogin from "./pages/StaffLogin";
 import FirstTimePasswordChange from "./pages/FirstTimePasswordChange";
+import MfaSetup from "./pages/MfaSetup";
+import MfaVerify from "./pages/MfaVerify";
 import ForgotPasswordRequest from "./pages/ForgotPasswordRequest";
 import Register from "./pages/Register";
 import RegistrationSuccess from "./pages/RegistrationSuccess";
@@ -44,6 +46,8 @@ const App = () => (
             </Route>
             <Route path="/staff-login" element={<StaffLogin />} />
             <Route path="/first-time-password-change" element={<FirstTimePasswordChange />} />
+            <Route path="/mfa-setup" element={<MfaSetup />} />
+            <Route path="/mfa-verify" element={<MfaVerify />} />
             <Route path="/forgot-password-request" element={<ForgotPasswordRequest />} />
             <Route path="/register" element={<Register />} />
             <Route path="/walk-in-registration" element={<WalkInRegistration />} />

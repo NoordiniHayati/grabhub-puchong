@@ -7,7 +7,10 @@ interface AuthContextValue {
   user: User | null;
   profile: StaffProfile | null;
   loading: boolean;
+  aal: "aal1" | "aal2" | null;
+  nextAal: "aal1" | "aal2" | null;
   refreshProfile: () => Promise<StaffProfile | null>;
+  refreshAal: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -17,6 +20,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [user, setUser] = useState<User | null>(null);
   const [profile, setProfile] = useState<StaffProfile | null>(null);
+  const [aal, setAal] = useState<"aal1" | "aal2" | null>(null);
+  const [nextAal, setNextAal] = useState<"aal1" | "aal2" | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (uid: string): Promise<StaffProfile | null> => {
@@ -36,15 +41,26 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return p;
   };
 
+  const refreshAal = async () => {
+    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (error || !data) {
+      setAal(null);
+      setNextAal(null);
+      return;
+    }
+    setAal((data.currentLevel as "aal1" | "aal2" | null) ?? null);
+    setNextAal((data.nextLevel as "aal1" | "aal2" | null) ?? null);
+  };
+
   useEffect(() => {
-    // Set up listener FIRST
     const { data: sub } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
       setUser(newSession?.user ?? null);
       if (!newSession?.user) {
         setProfile(null);
+        setAal(null);
+        setNextAal(null);
       } else {
-        // Defer Supabase calls
         setTimeout(async () => {
           const p = await fetchProfile(newSession.user.id);
           if (p?.account_locked === true) {
@@ -59,18 +75,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
               /* noop */
             }
             if (typeof window !== "undefined" && window.location.pathname !== "/staff-login") {
-              window.location.replace(
-                "/staff-login?locked=1",
-              );
+              window.location.replace("/staff-login?locked=1");
             }
             return;
           }
           setProfile(p);
+          await refreshAal();
         }, 0);
       }
     });
 
-    // Then check existing session
     supabase.auth.getSession().then(async ({ data: { session: existing } }) => {
       setSession(existing);
       setUser(existing?.user ?? null);
@@ -92,6 +106,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           }
         } else {
           setProfile(p);
+          await refreshAal();
         }
       }
       setLoading(false);
@@ -103,10 +118,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
+    setAal(null);
+    setNextAal(null);
   };
 
   return (
-    <AuthContext.Provider value={{ session, user, profile, loading, refreshProfile, signOut }}>
+    <AuthContext.Provider value={{ session, user, profile, loading, aal, nextAal, refreshProfile, refreshAal, signOut }}>
       {children}
     </AuthContext.Provider>
   );
