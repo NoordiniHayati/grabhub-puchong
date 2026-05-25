@@ -11,9 +11,10 @@ import {
 } from "lucide-react";
 import {
   Customer, CUSTOMER_STATUS_OPTIONS, PRIORITY_OPTIONS,
-  statusBadgeClass, priorityBadgeClass, waLink,
+  statusBadgeClass, priorityBadgeClass,
   BOLT_STATUS_OPTIONS, BOLT_STATUS_LABEL, boltStatusBadgeClass,
 } from "@/lib/customers";
+import { WhatsAppTemplateDialog } from "./WhatsAppTemplateDialog";
 import { supabase } from "@/lib/supabase";
 import { toast } from "sonner";
 import {
@@ -476,10 +477,8 @@ export const CustomerDetailDrawer = ({
                   </a>
                 </Button>
               )}
-              <Button asChild size="sm" variant="outline">
-                <a href={waLink(customer.phone_number)} target="_blank" rel="noreferrer">
-                  <MessageCircle className="w-3.5 h-3.5 mr-1" /> WhatsApp
-                </a>
+              <Button size="sm" variant="outline" onClick={() => setWaOpen(true)}>
+                <MessageCircle className="w-3.5 h-3.5 mr-1" /> WhatsApp
               </Button>
               <Button size="sm" variant="outline" onClick={copyPhone}>
                 <Copy className="w-3.5 h-3.5 mr-1" /> Copy phone
