@@ -47,16 +47,16 @@ export const DashboardLayout = ({ role, roleLabel, items }: Props) => {
     }
   };
   return (
-    <div className="min-h-screen flex bg-surface w-full">
+    <div className="min-h-screen flex bg-background w-full">
       {/* Sidebar */}
       <aside
-        className={`${open ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 fixed lg:sticky top-0 left-0 z-40 h-screen ${collapsed ? "w-16" : "w-64"} bg-charcoal text-charcoal-foreground flex flex-col transition-all duration-200`}
+        className={`${open ? "translate-x-0" : "-translate-x-full"} lg:translate-x-0 fixed lg:sticky top-0 left-0 z-40 h-screen ${collapsed ? "w-16" : "w-64"} gradient-sidebar text-foreground flex flex-col transition-all duration-300 border-r border-border/60 shadow-elev`}
       >
-        <div className={`h-16 flex items-center border-b border-charcoal-foreground/10 ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
-          {!collapsed && <Logo light />}
+        <div className={`h-16 flex items-center border-b border-border/60 ${collapsed ? "justify-center px-2" : "justify-between px-5"}`}>
+          {!collapsed && <Logo />}
           <button
             onClick={() => setCollapsed((c) => !c)}
-            className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-md text-charcoal-foreground/60 hover:bg-charcoal-foreground/10 hover:text-charcoal-foreground transition-colors"
+            className="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded-md text-muted-foreground hover:bg-foreground/5 hover:text-foreground transition-colors"
             aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
