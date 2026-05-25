@@ -86,12 +86,12 @@ export const Navbar = () => {
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
         <button
-          className={`flex items-center gap-2.5 rounded-full pl-1 pr-3 py-1 hover:bg-surface-muted transition-colors ${
+          className={`flex items-center gap-2.5 rounded-full pl-1 pr-3 py-1 hover:bg-foreground/5 transition-colors ${
             inMobile ? "w-full justify-start" : ""
           }`}
           aria-label="Account menu"
         >
-          <Avatar className="w-8 h-8">
+          <Avatar className="w-8 h-8 ring-2 ring-brand/30">
             {photo ? <AvatarImage src={photo} alt={displayName} /> : null}
             <AvatarFallback
               className="text-xs font-semibold text-brand-foreground"
@@ -101,8 +101,8 @@ export const Navbar = () => {
             </AvatarFallback>
           </Avatar>
           <div className="leading-tight text-left">
-            <div className="text-sm font-semibold text-charcoal max-w-[140px] truncate">{displayName}</div>
-            <div className="text-[11px] text-charcoal/55">{roleLabel}</div>
+            <div className="text-sm font-semibold text-foreground max-w-[140px] truncate">{displayName}</div>
+            <div className="text-[11px] text-muted-foreground">{roleLabel}</div>
           </div>
         </button>
       </DropdownMenuTrigger>
@@ -111,7 +111,7 @@ export const Navbar = () => {
           <LayoutDashboard className="w-4 h-4 mr-2" /> Go to Dashboard
         </DropdownMenuItem>
         <DropdownMenuItem onClick={() => { setOpen(false); navigate(`${dashboardPath}/biodata`); }}>
-          <UserCog className="w-4 h-4 mr-2" /> Biodata & Settings
+          <UserCog className="w-4 h-4 mr-2" /> Biodata &amp; Settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onClick={handleSignOut} disabled={signingOut} className="text-destructive focus:text-destructive">
@@ -123,7 +123,7 @@ export const Navbar = () => {
   );
 
   return (
-    <header className="sticky top-0 z-50 bg-background/80 backdrop-blur-lg border-b border-border">
+    <header className="sticky top-0 z-50 glass-strong border-b border-border/60">
       <div className="container flex items-center justify-between h-16">
         <Logo />
         <nav className="hidden lg:flex items-center gap-7">
@@ -133,8 +133,8 @@ export const Navbar = () => {
               to={l.to}
               end={l.to === "/"}
               className={({ isActive }) =>
-                `text-sm font-medium transition-colors hover:text-brand ${
-                  isActive ? "text-brand" : "text-charcoal/70"
+                `text-sm font-medium transition-colors hover:text-brand relative ${
+                  isActive ? "text-brand" : "text-muted-foreground"
                 }`
               }
             >
@@ -176,7 +176,7 @@ export const Navbar = () => {
         </button>
       </div>
       {open && (
-        <div className="lg:hidden border-t border-border bg-background">
+        <div className="lg:hidden border-t border-border/60 glass-strong">
           <div className="container py-4 flex flex-col gap-3">
             {links.map((l) => (
               <NavLink
@@ -185,7 +185,7 @@ export const Navbar = () => {
                 end={l.to === "/"}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `text-sm font-medium py-2 ${isActive ? "text-brand" : "text-charcoal/80"}`
+                  `text-sm font-medium py-2 ${isActive ? "text-brand" : "text-foreground/80"}`
                 }
               >
                 {l.label}

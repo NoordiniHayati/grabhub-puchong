@@ -105,27 +105,31 @@ const StaffLogin = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center gradient-hero p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen flex items-center justify-center gradient-hero p-4 relative overflow-hidden">
+      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-brand/20 blur-[120px] pointer-events-none" />
+      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-brand-glow/15 blur-[120px] pointer-events-none" />
+      <div className="absolute inset-0 pointer-events-none opacity-[0.04] [background-image:linear-gradient(hsl(var(--foreground))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--foreground))_1px,transparent_1px)] [background-size:48px_48px]" />
+
+      <div className="w-full max-w-md relative animate-scale-in">
         <div className="flex justify-center mb-6"><Logo /></div>
-        <Card className="p-8 shadow-2xl">
-          <div className="flex items-center gap-2 text-brand text-xs font-semibold uppercase tracking-wider">
-            <ShieldCheck className="w-4 h-4" /> Staff Portal
+        <Card className="glass-strong p-8 shadow-elev border-border/50">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-brand text-brand text-[11px] font-semibold uppercase tracking-wider">
+            <ShieldCheck className="w-3.5 h-3.5" /> Secure Staff Portal
           </div>
-          <h1 className="text-2xl font-bold text-charcoal mt-2">Sign in to continue</h1>
-          <p className="text-sm text-charcoal/60 mt-1">Authorized staff only.</p>
+          <h1 className="text-2xl font-display font-bold text-foreground mt-4 tracking-tight">Welcome back</h1>
+          <p className="text-sm text-muted-foreground mt-1">Authorized staff only. All sessions are encrypted.</p>
 
           {error && (
-            <div className="mt-5 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>
+            <div className="mt-5 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm animate-fade-in">{error}</div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 grid gap-4">
             <div>
-              <Label>Email</Label>
+              <Label className="text-foreground">Email</Label>
               <Input
                 type="email"
                 required
-                className="mt-1.5"
+                className="mt-1.5 bg-background/50 border-border/70 focus-visible:border-brand"
                 placeholder="you@grabhubpuchong.my"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -133,43 +137,44 @@ const StaffLogin = () => {
               />
             </div>
             <div>
-              <Label>Password</Label>
+              <Label className="text-foreground">Password</Label>
               <div className="relative mt-1.5">
                 <Input
                   type={show ? "text" : "password"}
                   required
+                  className="bg-background/50 border-border/70 focus-visible:border-brand pr-10"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                 />
-                <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground">
+                <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand transition-colors" aria-label={show ? "Hide password" : "Show password"}>
                   {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2 cursor-pointer"><Checkbox /> <span>Remember me</span></label>
+              <label className="flex items-center gap-2 cursor-pointer text-muted-foreground"><Checkbox /> <span>Remember me</span></label>
               <button
                 type="button"
                 onClick={() => navigate("/forgot-password-request")}
-                className="text-brand hover:underline"
+                className="text-brand hover:text-brand-glow transition-colors"
               >
                 Forgot password?
               </button>
             </div>
-            <Button type="submit" disabled={loading} className="gradient-brand w-full">
-              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…</> : "Sign in"}
+            <Button type="submit" disabled={loading} className="gradient-brand hover:opacity-95 shadow-brand w-full h-11 font-semibold">
+              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…</> : "Sign in securely"}
             </Button>
           </form>
 
-          <p className="text-xs text-charcoal/50 mt-5 text-center">
-            Access restricted. Unauthorized attempts are logged.
+          <p className="text-xs text-muted-foreground mt-5 text-center flex items-center justify-center gap-1.5">
+            <ShieldCheck className="w-3 h-3 text-brand" /> Access restricted. Unauthorized attempts are logged.
           </p>
         </Card>
 
-        <p className="text-center text-xs text-charcoal/50 mt-5">
-          <Link to="/" className="hover:text-brand">← Back to homepage</Link>
+        <p className="text-center text-xs text-muted-foreground mt-5">
+          <Link to="/" className="hover:text-brand transition-colors">← Back to homepage</Link>
         </p>
       </div>
     </div>
