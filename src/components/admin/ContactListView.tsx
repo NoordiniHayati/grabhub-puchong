@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import {
   Phone, MessageCircle, Copy, CheckCircle2, Search, X, Loader2,
-  CalendarClock, StickyNote, Eye, Pencil, ExternalLink,
+  CalendarClock, StickyNote, Eye, Pencil, ExternalLink, Inbox,
 } from "lucide-react";
 import {
   Customer, statusBadgeClass, priorityBadgeClass, isOverdue, isToday,
