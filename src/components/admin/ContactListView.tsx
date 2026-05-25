@@ -254,7 +254,7 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
           </div>
         </div>
         <div className="flex items-center justify-between pt-1">
-          <span className="text-xs text-muted-foreground">{filtered.length} contactable customers</span>
+          <span className="text-xs text-muted-foreground">{filtered.length} applicants in queue</span>
           <Button size="sm" variant="ghost" onClick={reset}>
             <X className="w-3 h-3 mr-1" /> Reset filters
           </Button>
@@ -269,9 +269,16 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
       ) : error ? (
         <Card className="p-6 border-destructive/40 bg-destructive/5 text-sm text-destructive">{error}</Card>
       ) : rows.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">No assigned customers to contact yet.</Card>
+        <Card className="glass p-12 text-center border-border/40">
+          <Inbox className="w-10 h-10 text-brand mx-auto mb-3" />
+          <div className="font-display font-semibold text-foreground">Queue is empty</div>
+          <div className="text-sm text-muted-foreground mt-1">No applicants assigned to your follow-up queue yet.</div>
+        </Card>
       ) : filtered.length === 0 ? (
-        <Card className="p-10 text-center text-sm text-muted-foreground">Nothing in this view. Try another tab or reset filters.</Card>
+        <Card className="glass p-12 text-center border-border/40">
+          <div className="font-display font-semibold text-foreground">Nothing in this view</div>
+          <div className="text-sm text-muted-foreground mt-1">Try another tab or reset filters.</div>
+        </Card>
       ) : (
         <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {filtered.map((c) => {
@@ -279,44 +286,46 @@ export const ContactListView = ({ rows, loading, error, refetch, onEdit }: Props
             const dueToday = isToday(c.next_follow_up_date);
             const noPhone = !c.phone_number;
             const ringClass = overdue
-              ? "border-destructive/40 bg-destructive/5"
+              ? "border-destructive/50 bg-destructive/10"
               : dueToday
-              ? "border-amber-500/40 bg-amber-500/5"
-              : "";
+              ? "border-amber-500/50 bg-amber-500/10"
+              : "border-border/40";
+            const urgencyLabel = overdue ? "Overdue · action now" : dueToday ? "Due today" : "Scheduled";
+            const urgencyTone = overdue ? "bg-destructive/15 text-destructive border-destructive/40"
+              : dueToday ? "bg-amber-500/15 text-amber-400 border-amber-500/40"
+              : "bg-brand/10 text-brand border-brand/30";
             return (
-              <Card key={c.id} className={`p-4 space-y-3 ${ringClass}`}>
+              <Card key={c.id} className={`glass p-4 space-y-3 ${ringClass} shadow-card-hover`}>
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
-                    <div className="font-semibold text-charcoal truncate">{c.full_name ?? "—"}</div>
+                    <div className="font-display font-semibold text-foreground truncate">{c.full_name ?? "—"}</div>
                     <div className="text-xs text-muted-foreground font-mono truncate">{c.applicant_id ?? "—"}</div>
                   </div>
-                  <div className="flex flex-col items-end gap-1 shrink-0">
-                    <Badge variant="outline" className={statusBadgeClass(c.customer_status)}>
-                      {(c.customer_status ?? "new").replace(/_/g, " ")}
-                    </Badge>
-                    {(c.priority_status === "urgent" || c.priority_status === "walk_in" || c.priority_status === "vip") && (
-                      <Badge variant="outline" className={priorityBadgeClass(c.priority_status)}>
-                        {c.priority_status.replace(/_/g, " ")}
-                      </Badge>
-                    )}
-                  </div>
+                  <Badge variant="outline" className={urgencyTone + " shrink-0 text-[10px]"}>{urgencyLabel}</Badge>
                 </div>
 
-                <div className="text-xs space-y-1">
-                  <div className="flex items-center gap-2">
-                    <Phone className="w-3 h-3 text-muted-foreground" />
-                    <span className="text-charcoal">{c.phone_number ?? "—"}</span>
-                  </div>
-                  {c.user_role && (
-                    <div className="text-muted-foreground capitalize">Service: {c.user_role}</div>
+                <div className="flex flex-wrap gap-1.5">
+                  <Badge variant="outline" className={statusBadgeClass(c.customer_status)}>
+                    {(c.customer_status ?? "new").replace(/_/g, " ")}
+                  </Badge>
+                  {(c.priority_status === "urgent" || c.priority_status === "walk_in" || c.priority_status === "vip") && (
+                    <Badge variant="outline" className={priorityBadgeClass(c.priority_status)}>
+                      {c.priority_status.replace(/_/g, " ")}
+                    </Badge>
                   )}
-                  <div className={overdue ? "text-destructive font-medium" : dueToday ? "text-amber-700 dark:text-amber-400 font-medium" : "text-muted-foreground"}>
-                    Follow-up: {c.next_follow_up_date ? new Date(c.next_follow_up_date).toLocaleDateString() : "not set"}
-                    {overdue && " · overdue"}
-                    {dueToday && " · today"}
+                  {c.user_role && <Badge variant="outline" className="bg-foreground/5 text-foreground/80 border-border/50">{c.user_role}</Badge>}
+                </div>
+
+                <div className="text-xs space-y-1.5 pt-1 border-t border-border/40">
+                  <div className="flex items-center gap-2 pt-2">
+                    <Phone className="w-3 h-3 text-brand" />
+                    <span className="text-foreground/90">{c.phone_number ?? "—"}</span>
                   </div>
-                  <div className="text-muted-foreground line-clamp-2" title={c.remarks ?? ""}>
-                    {c.remarks ? `“${c.remarks}”` : "No remarks"}
+                  <div className={overdue ? "text-destructive font-medium" : dueToday ? "text-amber-400 font-medium" : "text-muted-foreground"}>
+                    Next action: {c.next_follow_up_date ? new Date(c.next_follow_up_date).toLocaleDateString() : "not set"}
+                  </div>
+                  <div className="text-muted-foreground line-clamp-2 italic" title={c.remarks ?? ""}>
+                    {c.remarks ? `“${c.remarks}”` : "No response yet"}
                   </div>
                 </div>
 
