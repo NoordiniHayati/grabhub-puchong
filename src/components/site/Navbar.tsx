@@ -1,5 +1,5 @@
-import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { Link, useNavigate, useLocation } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
 import { Menu, X, LayoutDashboard, UserCog, LogOut, Loader2, Pencil, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
