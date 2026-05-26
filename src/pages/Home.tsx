@@ -296,7 +296,7 @@ const Home = () => {
 
 
       {/* ================= GUIDE ================= */}
-      <section className="relative border-y border-border/60 overflow-hidden">
+      <section id="guide" className="relative border-y border-border/60 overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 gradient-sidebar" />
         <div className="absolute inset-0 bg-dot opacity-[0.5] pointer-events-none" />
         <div className="container relative py-20 lg:py-28 grid lg:grid-cols-[1fr_1.15fr] gap-14 items-center">
