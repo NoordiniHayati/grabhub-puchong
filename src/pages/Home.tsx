@@ -19,7 +19,13 @@ import {
   ChevronsLeft,
   ChevronsRight,
   ChevronsDown,
+  UserPlus,
+  RotateCcw,
+  BookOpenCheck,
+  ClipboardCheck,
+  ShoppingBag,
 } from "lucide-react";
+
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -37,7 +43,8 @@ import heroDriver from "@/assets/hero-driver.jpg";
    No backend / routes / business logic changes.
    ========================================================= */
 
-import { UserPlus, RotateCcw, BookOpenCheck, ClipboardCheck, ShoppingBag } from "lucide-react";
+
+
 
 const services = [
   {
