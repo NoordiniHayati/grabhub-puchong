@@ -5,10 +5,6 @@ import {
   Car,
   Bike,
   RefreshCw,
-  Sparkles,
-  Activity,
-  CalendarClock,
-  ShieldCheck,
   CheckCircle2,
   BookOpen,
   FileText,
@@ -20,8 +16,11 @@ import {
   Target,
   Award,
   Clock,
-  PlayCircle,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronsDown,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionBadge } from "@/components/site/SectionBadge";
@@ -29,6 +28,8 @@ import { useHomepageContent } from "@/hooks/useHomepageContent";
 import { HomepageEditPanel } from "@/components/site/HomepageEditPanel";
 import { useHomepageEdit } from "@/context/HomepageEditContext";
 import aboutHub from "@/assets/about-hub.jpg";
+import heroDriver from "@/assets/hero-driver.jpg";
+
 
 /* =========================================================
    Grab Hub Puchong — Home (Premium Dark-Green Enterprise)
