@@ -304,36 +304,42 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   };
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="bg-background border-b border-border">
+    <div className="min-h-screen relative">
+      <div className="absolute inset-0 gradient-hero pointer-events-none" />
+      <div className="absolute inset-0 bg-grid opacity-[0.05] pointer-events-none" />
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-brand/15 blur-[140px] pointer-events-none" />
+
+      <header className="relative border-b border-border/60 glass">
         <div className="container h-16 flex items-center justify-between">
           <Logo />
-          <Button asChild variant="ghost" size="sm"><Link to="/">Cancel</Link></Button>
+          <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+            <Link to="/">Cancel</Link>
+          </Button>
         </div>
       </header>
 
-      <div className="container max-w-3xl py-10">
+      <div className="container max-w-3xl py-10 relative">
         {walkIn && (
-          <div className="mb-4 flex items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold border border-brand/20">
+          <div className="mb-5 flex items-center gap-2 animate-fade-in">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold border border-brand/30">
               <Footprints className="w-3.5 h-3.5" /> Walk-in Registration
             </span>
             <span className="text-xs text-muted-foreground">In-person submission at Grab Hub Puchong</span>
           </div>
         )}
         {/* Progress */}
-        <div className="mb-8">
-          <div className="flex items-center justify-between mb-2 text-sm">
-            <span className="font-semibold text-foreground">Step {step} of {total}</span>
-            <span className="text-muted-foreground">{stepTitles[step - 1]}</span>
+        <div className="mb-8 animate-fade-in">
+          <div className="flex items-center justify-between mb-3 text-sm">
+            <span className="font-display font-semibold text-foreground">Step {step} of {total}</span>
+            <span className="text-brand font-medium">{stepTitles[step - 1]}</span>
           </div>
-          <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
+          <div className="h-2 rounded-full bg-foreground/5 overflow-hidden border border-border/40">
             <div
-              className="h-full gradient-brand transition-all duration-500"
+              className="h-full gradient-brand-glow transition-all duration-500 shadow-[0_0_12px_hsl(var(--brand)/0.7)]"
               style={{ width: `${(step / total) * 100}%` }}
             />
           </div>
-          <div className="hidden md:flex justify-between mt-3 gap-2">
+          <div className="hidden md:flex justify-between mt-4 gap-2">
             {stepTitles.map((t, i) => {
               const n = i + 1;
               const isActive = n === step;
@@ -345,22 +351,22 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                   type="button"
                   disabled={!clickable}
                   onClick={() => goTo(n)}
-                  className={`text-[11px] text-left transition-colors ${
+                  className={`text-[11px] text-left transition-colors uppercase tracking-wider font-semibold ${
                     isActive
-                      ? "text-brand font-semibold"
+                      ? "text-brand"
                       : isCompleted
-                      ? "text-foreground/80 hover:text-brand"
-                      : "text-muted-foreground/60 cursor-not-allowed"
+                      ? "text-muted-foreground hover:text-brand"
+                      : "text-muted-foreground/40 cursor-not-allowed"
                   }`}
                 >
-                  {n}. {t}
+                  {String(n).padStart(2, "0")} · {t}
                 </button>
               );
             })}
           </div>
         </div>
 
-        <Card className="p-8">
+        <Card className="glass-strong p-8 border-border/40 shadow-elev animate-slide-up">
           {/* STEP 1 */}
           {step === 1 && (
             <div>
