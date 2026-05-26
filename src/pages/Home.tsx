@@ -395,7 +395,7 @@ const Home = () => {
       </section>
 
       {/* ================= CONTACT ================= */}
-      <section className="relative border-y border-border/60 overflow-hidden">
+      <section id="contact" className="relative border-y border-border/60 overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 gradient-hero opacity-90" />
         <div className="absolute -top-32 right-0 w-[500px] h-[500px] rounded-full bg-brand/15 blur-[140px]" />
         <div className="container relative py-20 lg:py-28">
