@@ -40,7 +40,7 @@ export const ProtectedRoute = ({ role, children }: Props) => {
   if (hasVerifiedTotp === true && aal !== "aal2") {
     return <Navigate to="/mfa-verify" replace />;
   }
-  if (hasVerifiedTotp === false && aal === "aal1") {
+  if (hasVerifiedTotp === false && aal !== "aal2") {
     return <Navigate to="/mfa-setup" replace />;
   }
   if (hasVerifiedTotp === null && aal !== "aal2") {
