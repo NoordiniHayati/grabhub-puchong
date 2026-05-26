@@ -253,7 +253,7 @@ const Home = () => {
 
 
       {/* ================= SERVICES (white cards w/ green border) ================= */}
-      <section className="relative container py-20 lg:py-28">
+      <section id="services" className="relative container py-20 lg:py-28 scroll-mt-24">
         <motion.div
           initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={fadeUp}
           className="flex justify-center"
