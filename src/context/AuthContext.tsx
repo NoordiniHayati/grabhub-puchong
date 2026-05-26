@@ -9,6 +9,7 @@ interface AuthContextValue {
   loading: boolean;
   aal: "aal1" | "aal2" | null;
   nextAal: "aal1" | "aal2" | null;
+  hasVerifiedTotp: boolean | null;
   refreshProfile: () => Promise<StaffProfile | null>;
   refreshAal: () => Promise<void>;
   signOut: () => Promise<void>;
@@ -22,6 +23,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [profile, setProfile] = useState<StaffProfile | null>(null);
   const [aal, setAal] = useState<"aal1" | "aal2" | null>(null);
   const [nextAal, setNextAal] = useState<"aal1" | "aal2" | null>(null);
+  const [hasVerifiedTotp, setHasVerifiedTotp] = useState<boolean | null>(null);
   const [loading, setLoading] = useState(true);
 
   const fetchProfile = async (uid: string): Promise<StaffProfile | null> => {
@@ -42,14 +44,21 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   const refreshAal = async () => {
-    const { data, error } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    const [{ data, error }, { data: factors, error: factorsError }] = await Promise.all([
+      supabase.auth.mfa.getAuthenticatorAssuranceLevel(),
+      supabase.auth.mfa.listFactors(),
+    ]);
     if (error || !data) {
       setAal(null);
       setNextAal(null);
-      return;
+    } else {
+      setAal((data.currentLevel as "aal1" | "aal2" | null) ?? null);
+      setNextAal((data.nextLevel as "aal1" | "aal2" | null) ?? null);
     }
-    setAal((data.currentLevel as "aal1" | "aal2" | null) ?? null);
-    setNextAal((data.nextLevel as "aal1" | "aal2" | null) ?? null);
+
+    setHasVerifiedTotp(
+      factorsError ? null : !!factors?.totp?.some((factor) => (factor.status as string) === "verified")
+    );
   };
 
   useEffect(() => {
@@ -60,6 +69,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         setProfile(null);
         setAal(null);
         setNextAal(null);
+        setHasVerifiedTotp(null);
       } else {
         setTimeout(async () => {
           const p = await fetchProfile(newSession.user.id);
@@ -68,6 +78,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             setProfile(null);
             setSession(null);
             setUser(null);
+            setHasVerifiedTotp(null);
             try {
               localStorage.clear();
               sessionStorage.clear();
@@ -95,6 +106,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setProfile(null);
           setSession(null);
           setUser(null);
+          setHasVerifiedTotp(null);
           try {
             localStorage.clear();
             sessionStorage.clear();
@@ -120,10 +132,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setProfile(null);
     setAal(null);
     setNextAal(null);
+    setHasVerifiedTotp(null);
   };
 
   return (
-    <AuthContext.Provider value={{ session, user, profile, loading, aal, nextAal, refreshProfile, refreshAal, signOut }}>
+    <AuthContext.Provider value={{ session, user, profile, loading, aal, nextAal, hasVerifiedTotp, refreshProfile, refreshAal, signOut }}>
       {children}
     </AuthContext.Provider>
   );

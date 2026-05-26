@@ -12,7 +12,7 @@ import { useAuth } from "@/context/AuthContext";
 
 const StaffLogin = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading, aal, nextAal } = useAuth();
+  const { user, profile, loading: authLoading, aal, hasVerifiedTotp } = useAuth();
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -29,24 +29,29 @@ const StaffLogin = () => {
       return;
     }
     // MFA gating
-    if (nextAal === "aal2" && aal !== "aal2") {
+    if (hasVerifiedTotp === true && aal !== "aal2") {
       navigate("/mfa-verify", { replace: true });
       return;
     }
-    if (nextAal === "aal1" && aal === "aal1") {
-      // No factors enrolled yet
+    if (hasVerifiedTotp === false && aal !== "aal2") {
       navigate("/mfa-setup", { replace: true });
+      return;
+    }
+    if (hasVerifiedTotp === null && aal !== "aal2") {
+      navigate("/mfa-verify", { replace: true });
       return;
     }
     const path = ROLE_TO_PATH[profile.role as StaffRole];
     if (path) navigate(path, { replace: true });
-  }, [authLoading, user, profile, aal, nextAal, navigate]);
+  }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
 
   // Show locked notice when redirected here due to lock
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("locked") === "1") {
       setError("Access denied. Your account has been locked. Please contact IT Technician.");
+    } else if (params.get("mfa_abandoned") === "1") {
+      setError("MFA setup was not completed. Please login again.");
     }
   }, []);
 
