@@ -183,22 +183,23 @@ export const Navbar = () => {
 
           {/* Center nav as pill group */}
           <nav className="hidden lg:flex items-center gap-1 bg-foreground/[0.04] rounded-full p-1 border border-border/40">
-            {links.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.to === "/"}
-                className={({ isActive }) =>
-                  `relative px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+            {links.map((l) => {
+              const isActive = isHome && activeId === l.id;
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => goToSection(l.id)}
+                  className={`relative px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                     isActive
                       ? "text-brand bg-brand/10 ring-1 ring-brand/40 shadow-[0_0_18px_-6px_hsl(var(--brand)/0.6)]"
                       : "text-muted-foreground hover:text-foreground"
-                  }`
-                }
-              >
-                {l.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {l.label}
+                </button>
+              );
+            })}
           </nav>
 
           <div className="hidden lg:flex items-center gap-2">
