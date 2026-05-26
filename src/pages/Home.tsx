@@ -37,29 +37,36 @@ import heroDriver from "@/assets/hero-driver.jpg";
    No backend / routes / business logic changes.
    ========================================================= */
 
+import { UserPlus, RotateCcw, BookOpenCheck, ClipboardCheck, ShoppingBag } from "lucide-react";
+
 const services = [
   {
-    icon: Car,
-    tag: "GrabCar · New",
-    title: "GrabCar Driver Registration",
-    desc: "End-to-end onboarding for new GrabCar drivers — eligibility, documents, PSV and Bolt submission.",
-    points: ["Full License (D)", "Document prep", "PSV scheduling"],
+    icon: UserPlus,
+    title: "New Registration",
+    desc: "Complete your GrabCar or GrabFood driver registration with step-by-step guidance.",
   },
   {
-    icon: RefreshCw,
-    tag: "GrabCar · Reactivation",
-    title: "Account Reactivation Support",
-    desc: "Structured case prep to bring suspended or inactive GrabCar accounts back online.",
-    points: ["Previously registered", "Case review", "Submission support"],
+    icon: RotateCcw,
+    title: "Account Reactivation",
+    desc: "Fast and professional reactivation support exclusively for GrabCar accounts. Grab rider applications are currently not accepted.",
   },
   {
-    icon: Bike,
-    tag: "GrabFood · New",
-    title: "GrabFood Rider Onboarding",
-    desc: "Staff-assisted intake for new GrabFood riders across Klang Valley.",
-    points: ["B2 / B / P license", "Vehicle check", "Activation tracking"],
+    icon: BookOpenCheck,
+    title: "PSV Guidance",
+    desc: "Get expert advice on PSV license requirements and application procedures.",
+  },
+  {
+    icon: ClipboardCheck,
+    title: "Walk-in Register",
+    desc: "Visit us in person and receive immediate, personalised support from our team.",
+  },
+  {
+    icon: ShoppingBag,
+    title: "Collect Bag GrabFood Rider",
+    desc: "Bring IC and driving license. If age 65+, medical check-up required. Prepare RM150 for Grab top-up.",
   },
 ];
+
 
 const guideSteps = [
   { n: "01", title: "Choose service", desc: "Pick GrabCar new, reactivation, or GrabFood new." },
@@ -228,48 +235,48 @@ const Home = () => {
           initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={fadeUp}
           className="max-w-2xl"
         >
-          <SectionBadge>What we offer</SectionBadge>
-          <h2 className="mt-4 text-3xl md:text-4xl lg:text-5xl font-display font-bold text-foreground leading-[1.1]">
-            Services built around <span className="text-gradient-brand">your Grab journey</span>
-          </h2>
-          <p className="mt-4 text-muted-foreground leading-relaxed">
-            Three structured pathways, one operational pipeline. Pick the one that matches your goal.
-          </p>
+      {/* ================= SERVICES (white cards w/ green border) ================= */}
+      <section className="relative container py-20 lg:py-28">
+        <motion.div
+          initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={fadeUp}
+          className="flex justify-center"
+        >
+          <SectionBadge>What We Offer</SectionBadge>
         </motion.div>
 
-        <div className="grid md:grid-cols-3 gap-5 mt-12">
-          {services.map((s, i) => (
-            <motion.div
-              key={s.title}
-              custom={i}
-              initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp}
-            >
-              <Card className="relative h-full glass-strong p-7 border-border/40 shadow-card-hover overflow-hidden group">
-                <div className="absolute -top-24 -right-24 w-56 h-56 rounded-full bg-brand/15 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                <div className="relative">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-brand">{s.tag}</div>
-                  <div className="w-12 h-12 mt-3 rounded-2xl gradient-brand text-brand-foreground flex items-center justify-center shadow-brand">
-                    <s.icon className="w-6 h-6" />
+        {/* Row 1: 3 cards · Row 2: 2 centered cards */}
+        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-6 max-w-6xl mx-auto">
+          {services.map((s, i) => {
+            // lg layout: first 3 span 2 cols each; last 2 span 3 cols each, centered
+            const lgSpan = i < 3 ? "lg:col-span-2" : "lg:col-span-3";
+            return (
+              <motion.div
+                key={s.title}
+                custom={i}
+                initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.2 }} variants={fadeUp}
+                className={lgSpan}
+              >
+                <div className="group relative h-full rounded-3xl p-[1.5px] bg-gradient-to-br from-brand/60 via-brand/30 to-brand/60 transition-all duration-300 hover:from-brand hover:via-brand-glow hover:to-brand hover:shadow-[0_18px_50px_-10px_hsl(var(--brand)/0.55)] hover:-translate-y-1">
+                  <div className="absolute -inset-2 rounded-[1.75rem] bg-brand/20 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-500 pointer-events-none" />
+                  <div className="relative h-full rounded-[1.4rem] bg-white p-7 md:p-8 flex flex-col">
+                    <div className="w-14 h-14 rounded-2xl flex items-center justify-center text-brand bg-brand/5 ring-1 ring-brand/20 group-hover:ring-brand/50 group-hover:bg-brand/10 transition-all">
+                      <s.icon className="w-8 h-8" strokeWidth={2} />
+                    </div>
+                    <h3 className="mt-6 font-display font-bold text-[1.35rem] md:text-2xl text-slate-900 leading-snug tracking-tight">
+                      {s.title}
+                    </h3>
+                    <p className="mt-3 text-[15px] text-slate-700 leading-relaxed">
+                      {s.desc}
+                    </p>
                   </div>
-                  <h3 className="font-display font-bold text-xl text-foreground mt-5 leading-snug">{s.title}</h3>
-                  <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{s.desc}</p>
-                  <ul className="mt-5 space-y-2">
-                    {s.points.map((p) => (
-                      <li key={p} className="flex items-center gap-2 text-xs text-foreground/80">
-                        <span className="w-1.5 h-1.5 rounded-full bg-brand shadow-[0_0_10px_hsl(var(--brand))]" />
-                        {p}
-                      </li>
-                    ))}
-                  </ul>
-                  <Button asChild variant="outline" className="mt-6 w-full rounded-full border-border/60 bg-foreground/[0.03] hover:bg-brand/10 hover:text-brand hover:border-brand/40 transition-colors">
-                    <Link to="/services">Learn more <ArrowRight className="ml-1 w-4 h-4" /></Link>
-                  </Button>
                 </div>
-              </Card>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
       </section>
+
+
 
       {/* ================= GUIDE ================= */}
       <section className="relative border-y border-border/60 overflow-hidden">
