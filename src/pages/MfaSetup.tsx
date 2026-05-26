@@ -197,6 +197,7 @@ const MfaSetup = () => {
       setFactorId(data.id);
       setQr(data.totp.qr_code);
       setSecret(data.totp.secret);
+      setNotice(null);
     } catch (e: unknown) {
       setError(getErrorMessage(e, "Could not generate MFA QR code."));
     } finally {
