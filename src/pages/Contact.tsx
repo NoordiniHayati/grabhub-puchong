@@ -99,24 +99,24 @@ const Contact = () => {
       />
 
       {/* Social media section */}
-      <section className="container py-16">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Follow us
+      <section className="container py-20">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="flex justify-center mb-4">
+            <span className="section-pill"><Sparkles className="w-3 h-3 text-brand" /> Follow us</span>
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold text-charcoal">Stay connected with Grab Hub Puchong</h2>
-          <p className="text-charcoal/60 mt-2">Follow our latest updates, announcements, and opportunities.</p>
+          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground leading-tight">Stay connected with Grab Hub Puchong</h2>
+          <p className="text-muted-foreground mt-3">Follow our latest updates, announcements, and opportunities.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-5">
           {socials.map((s) => (
-            <Card key={s.key} className="p-6 shadow-card-hover relative overflow-hidden group">
-              <div className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${s.accent} opacity-10 group-hover:opacity-20 transition-opacity`} />
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${s.accent} text-white flex items-center justify-center shadow-lg`}>
-                <s.icon className="w-6 h-6" />
+            <Card key={s.key} className="glass-strong p-7 border-border/40 shadow-card-hover relative overflow-hidden group">
+              <div className={`absolute -top-20 -right-20 w-48 h-48 rounded-full bg-gradient-to-br ${s.accent} opacity-20 group-hover:opacity-40 blur-2xl transition-opacity`} />
+              <div className={`relative w-14 h-14 rounded-2xl bg-gradient-to-br ${s.accent} text-white flex items-center justify-center shadow-lg`}>
+                <s.icon className="w-7 h-7" />
               </div>
-              <div className="font-bold text-charcoal mt-4 text-lg">{s.name}</div>
-              <p className="text-sm text-charcoal/60 mt-1.5 min-h-[40px]">{s.desc}</p>
-              <Button asChild className="mt-4 w-full gradient-brand">
+              <div className="relative font-display font-bold text-foreground mt-5 text-lg">{s.name}</div>
+              <p className="relative text-sm text-muted-foreground mt-2 min-h-[44px] leading-relaxed">{s.desc}</p>
+              <Button asChild className="relative mt-5 w-full gradient-brand shadow-brand font-semibold">
                 <a href={s.href} target="_blank" rel="noreferrer">{s.cta}</a>
               </Button>
             </Card>
@@ -125,36 +125,41 @@ const Contact = () => {
       </section>
 
       {/* Location section */}
-      <section className="container pb-16">
-        <Card className="overflow-hidden grid lg:grid-cols-2">
+      <section className="container pb-20">
+        <Card className="glass-strong overflow-hidden grid lg:grid-cols-2 border-border/40">
           <div className="p-8 md:p-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
-              <MapPin className="w-3.5 h-3.5" /> Visit us
-            </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-charcoal">Find Grab Hub Puchong</h2>
-            <p className="text-charcoal/60 mt-2">Drop by our hub for in-person registration, document verification, and quick help.</p>
-            <div className="mt-5 space-y-1 text-charcoal">
-              <div className="font-semibold">Grab Hub Puchong</div>
-              <div className="text-charcoal/70 text-sm">Puchong, Selangor, Malaysia</div>
+            <span className="section-pill"><MapPin className="w-3 h-3 text-brand" /> Visit us</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mt-4 leading-tight">Find Grab Hub Puchong</h2>
+            <p className="text-muted-foreground mt-3">Drop by our hub for in-person registration, document verification, and quick help.</p>
+            <div className="mt-6 space-y-1">
+              <div className="font-display font-semibold text-foreground">Grab Hub Puchong</div>
+              <div className="text-muted-foreground text-sm">Puchong, Selangor, Malaysia</div>
             </div>
             <div className="grid sm:grid-cols-2 gap-3 mt-6">
-              <Button asChild className="gradient-brand">
+              <Button asChild className="gradient-brand shadow-brand font-semibold">
                 <a href={SOCIAL_LINKS.waze} target="_blank" rel="noreferrer">
                   <Navigation className="w-4 h-4 mr-1" /> Open in Waze
                 </a>
               </Button>
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" className="border-border/70">
                 <a href={SOCIAL_LINKS.googleMaps} target="_blank" rel="noreferrer">
                   <MapPin className="w-4 h-4 mr-1" /> Open in Google Maps
                 </a>
               </Button>
             </div>
           </div>
-          <div className="bg-gradient-to-br from-brand/10 via-surface-muted to-brand/5 min-h-[260px] flex items-center justify-center relative">
-            <div className="text-center text-charcoal/50 px-6">
-              <MapPin className="w-10 h-10 mx-auto text-brand/60" />
-              <div className="text-sm mt-2 font-medium">Map preview</div>
-              <div className="text-xs">Puchong, Selangor</div>
+          <div className="relative min-h-[280px] overflow-hidden border-l border-border/40">
+            <div className="absolute inset-0 gradient-hero" />
+            <div className="absolute inset-0 bg-grid opacity-[0.08] animate-grid" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-brand/20 blur-3xl animate-glow" />
+            <div className="relative h-full flex items-center justify-center">
+              <div className="text-center px-6">
+                <div className="w-16 h-16 rounded-2xl glass-brand flex items-center justify-center text-brand mx-auto">
+                  <MapPin className="w-7 h-7" />
+                </div>
+                <div className="text-sm mt-3 font-display font-semibold text-foreground">Map preview</div>
+                <div className="text-xs text-muted-foreground">Puchong, Selangor</div>
+              </div>
             </div>
           </div>
         </Card>
@@ -166,8 +171,8 @@ const Contact = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" /> Careers
           </div>
-          <h3 className="text-2xl font-bold text-charcoal">Join Our Team</h3>
-          <p className="text-sm text-charcoal/60 mt-1.5">
+          <h3 className="text-2xl font-bold text-foreground">Join Our Team</h3>
+          <p className="text-sm text-muted-foreground mt-1.5">
             Interested in joining Grab Hub Puchong? Submit your details and resume.
           </p>
           <form onSubmit={onSubmit} className="mt-6 grid gap-4">
@@ -199,21 +204,21 @@ const Contact = () => {
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="w-full border-2 border-dashed border-border rounded-lg p-6 flex flex-col items-center justify-center gap-2 text-charcoal/60 hover:border-brand hover:bg-brand/5 transition-colors"
+                    className="w-full border-2 border-dashed border-border rounded-lg p-6 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-brand hover:bg-brand/5 transition-colors"
                   >
                     <Upload className="w-6 h-6 text-brand" />
-                    <div className="text-sm font-medium text-charcoal">Click to upload your resume</div>
+                    <div className="text-sm font-medium text-foreground">Click to upload your resume</div>
                     <div className="text-xs">PDF only · One file only · Max 10MB</div>
                   </button>
                 ) : (
-                  <div className="flex items-center justify-between gap-3 border border-border rounded-lg p-3 bg-surface-muted">
+                  <div className="flex items-center justify-between gap-3 border border-border rounded-lg p-3 bg-muted/40">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-md bg-brand/10 text-brand flex items-center justify-center shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-charcoal truncate">{resume.name}</div>
-                        <div className="text-xs text-charcoal/60">{(resume.size / 1024).toFixed(0)} KB · PDF</div>
+                        <div className="text-sm font-medium text-foreground truncate">{resume.name}</div>
+                        <div className="text-xs text-muted-foreground">{(resume.size / 1024).toFixed(0)} KB · PDF</div>
                       </div>
                     </div>
                     <Button type="button" variant="ghost" size="sm" onClick={() => { setResume(null); if (fileRef.current) fileRef.current.value = ""; }}>
@@ -222,7 +227,7 @@ const Contact = () => {
                   </div>
                 )}
               </div>
-              <p className="text-xs text-charcoal/50 mt-2">Please upload your resume in PDF format only. One file only.</p>
+              <p className="text-xs text-muted-foreground mt-2">Please upload your resume in PDF format only. One file only.</p>
             </div>
             <Button type="submit" disabled={submitting} className="gradient-brand">
               {submitting ? "Submitting..." : "Submit Application"}
@@ -234,13 +239,13 @@ const Contact = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
             FAQ
           </div>
-          <h3 className="text-2xl font-bold text-charcoal">Frequently asked</h3>
-          <p className="text-sm text-charcoal/60 mt-1.5">Quick answers to common questions.</p>
+          <h3 className="text-2xl font-bold text-foreground">Frequently asked</h3>
+          <p className="text-sm text-muted-foreground mt-1.5">Quick answers to common questions.</p>
           <Accordion type="single" collapsible className="mt-4">
             {faqs.map((f, i) => (
               <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left text-sm font-semibold text-charcoal">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-sm text-charcoal/70">{f.a}</AccordionContent>
+                <AccordionTrigger className="text-left text-sm font-semibold text-foreground">{f.q}</AccordionTrigger>
+                <AccordionContent className="text-sm text-foreground/80">{f.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>
