@@ -37,6 +37,10 @@ const StaffLogin = () => {
       navigate("/mfa-setup", { replace: true });
       return;
     }
+    if (hasVerifiedTotp === null && aal !== "aal2") {
+      navigate("/mfa-verify", { replace: true });
+      return;
+    }
     const path = ROLE_TO_PATH[profile.role as StaffRole];
     if (path) navigate(path, { replace: true });
   }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
