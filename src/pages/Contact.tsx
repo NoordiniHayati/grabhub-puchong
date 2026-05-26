@@ -99,24 +99,24 @@ const Contact = () => {
       />
 
       {/* Social media section */}
-      <section className="container py-16">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
-            <Sparkles className="w-3.5 h-3.5" /> Follow us
+      <section className="container py-20">
+        <div className="text-center max-w-2xl mx-auto mb-12">
+          <div className="flex justify-center mb-4">
+            <span className="section-pill"><Sparkles className="w-3 h-3 text-brand" /> Follow us</span>
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold text-foreground">Stay connected with Grab Hub Puchong</h2>
-          <p className="text-muted-foreground mt-2">Follow our latest updates, announcements, and opportunities.</p>
+          <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground leading-tight">Stay connected with Grab Hub Puchong</h2>
+          <p className="text-muted-foreground mt-3">Follow our latest updates, announcements, and opportunities.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-5">
           {socials.map((s) => (
-            <Card key={s.key} className="p-6 shadow-card-hover relative overflow-hidden group">
-              <div className={`absolute -top-12 -right-12 w-40 h-40 rounded-full bg-gradient-to-br ${s.accent} opacity-10 group-hover:opacity-20 transition-opacity`} />
-              <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${s.accent} text-white flex items-center justify-center shadow-lg`}>
-                <s.icon className="w-6 h-6" />
+            <Card key={s.key} className="glass-strong p-7 border-border/40 shadow-card-hover relative overflow-hidden group">
+              <div className={`absolute -top-20 -right-20 w-48 h-48 rounded-full bg-gradient-to-br ${s.accent} opacity-20 group-hover:opacity-40 blur-2xl transition-opacity`} />
+              <div className={`relative w-14 h-14 rounded-2xl bg-gradient-to-br ${s.accent} text-white flex items-center justify-center shadow-lg`}>
+                <s.icon className="w-7 h-7" />
               </div>
-              <div className="font-bold text-foreground mt-4 text-lg">{s.name}</div>
-              <p className="text-sm text-muted-foreground mt-1.5 min-h-[40px]">{s.desc}</p>
-              <Button asChild className="mt-4 w-full gradient-brand">
+              <div className="relative font-display font-bold text-foreground mt-5 text-lg">{s.name}</div>
+              <p className="relative text-sm text-muted-foreground mt-2 min-h-[44px] leading-relaxed">{s.desc}</p>
+              <Button asChild className="relative mt-5 w-full gradient-brand shadow-brand font-semibold">
                 <a href={s.href} target="_blank" rel="noreferrer">{s.cta}</a>
               </Button>
             </Card>
