@@ -304,7 +304,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   };
 
   return (
-    <div className="min-h-screen bg-surface">
+    <div className="min-h-screen bg-background">
       <header className="bg-background border-b border-border">
         <div className="container h-16 flex items-center justify-between">
           <Logo />
@@ -318,16 +318,16 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold border border-brand/20">
               <Footprints className="w-3.5 h-3.5" /> Walk-in Registration
             </span>
-            <span className="text-xs text-charcoal/60">In-person submission at Grab Hub Puchong</span>
+            <span className="text-xs text-muted-foreground">In-person submission at Grab Hub Puchong</span>
           </div>
         )}
         {/* Progress */}
         <div className="mb-8">
           <div className="flex items-center justify-between mb-2 text-sm">
-            <span className="font-semibold text-charcoal">Step {step} of {total}</span>
-            <span className="text-charcoal/60">{stepTitles[step - 1]}</span>
+            <span className="font-semibold text-foreground">Step {step} of {total}</span>
+            <span className="text-muted-foreground">{stepTitles[step - 1]}</span>
           </div>
-          <div className="h-2 rounded-full bg-surface-muted overflow-hidden">
+          <div className="h-2 rounded-full bg-muted/40 overflow-hidden">
             <div
               className="h-full gradient-brand transition-all duration-500"
               style={{ width: `${(step / total) * 100}%` }}
@@ -349,8 +349,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                     isActive
                       ? "text-brand font-semibold"
                       : isCompleted
-                      ? "text-charcoal/70 hover:text-brand"
-                      : "text-charcoal/40 cursor-not-allowed"
+                      ? "text-foreground/80 hover:text-brand"
+                      : "text-muted-foreground/60 cursor-not-allowed"
                   }`}
                 >
                   {n}. {t}
@@ -364,8 +364,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           {/* STEP 1 */}
           {step === 1 && (
             <div>
-              <h2 className="text-2xl font-bold text-charcoal">Step 1: Choose Registration Type</h2>
-              <p className="text-sm text-charcoal/60 mt-1">Select what you want to register for.</p>
+              <h2 className="text-2xl font-bold text-foreground">Step 1: Choose Registration Type</h2>
+              <p className="text-sm text-muted-foreground mt-1">Select what you want to register for.</p>
               <div className="grid sm:grid-cols-2 gap-4 mt-6">
                 {[
                   {
@@ -387,9 +387,9 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                         : "border-border hover:border-brand/40"
                     }`}
                   >
-                    <o.icon className={`w-8 h-8 ${userRole === o.v ? "text-brand" : "text-charcoal/40"}`} />
-                    <div className="font-semibold text-charcoal mt-3">{o.t}</div>
-                    <div className="text-xs text-charcoal/60 mt-2 leading-relaxed">{o.d}</div>
+                    <o.icon className={`w-8 h-8 ${userRole === o.v ? "text-brand" : "text-muted-foreground/60"}`} />
+                    <div className="font-semibold text-foreground mt-3">{o.t}</div>
+                    <div className="text-xs text-muted-foreground mt-2 leading-relaxed">{o.d}</div>
                   </button>
                 ))}
               </div>
@@ -399,8 +399,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           {/* STEP 2 */}
           {step === 2 && (
             <div>
-              <h2 className="text-2xl font-bold text-charcoal">Step 2: Operating Location</h2>
-              <p className="text-sm text-charcoal/60 mt-1">Where will you be operating?</p>
+              <h2 className="text-2xl font-bold text-foreground">Step 2: Operating Location</h2>
+              <p className="text-sm text-muted-foreground mt-1">Where will you be operating?</p>
               <div className="mt-6 grid gap-3">
                 {([
                   { v: "Klang Valley", helper: "" },
@@ -424,18 +424,18 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                       onClick={() => !disabled && selectLocation(o.v)}
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         disabled
-                          ? "opacity-60 cursor-not-allowed border-border bg-surface-muted/40"
+                          ? "opacity-60 cursor-not-allowed border-border bg-muted/40/40"
                           : selected
                           ? "border-brand bg-brand/5"
                           : "border-border hover:border-brand/40"
                       }`}
                     >
                       <div className="flex items-center gap-3">
-                        <MapPin className={`w-4 h-4 ${selected ? "text-brand" : "text-charcoal/50"}`} />
-                        <span className="font-medium text-charcoal">{o.v}</span>
+                        <MapPin className={`w-4 h-4 ${selected ? "text-brand" : "text-muted-foreground"}`} />
+                        <span className="font-medium text-foreground">{o.v}</span>
                       </div>
                       {disabled && o.helper && (
-                        <div className="text-[12px] text-charcoal/60 mt-2 flex items-start gap-1.5">
+                        <div className="text-[12px] text-muted-foreground mt-2 flex items-start gap-1.5">
                           <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600" />
                           <span>{o.helper}</span>
                         </div>
@@ -450,8 +450,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           {/* STEP 3 */}
           {step === 3 && (
             <div>
-              <h2 className="text-2xl font-bold text-charcoal">Step 3: Account Status</h2>
-              <p className="text-sm text-charcoal/60 mt-1">Are you a new applicant or reactivating?</p>
+              <h2 className="text-2xl font-bold text-foreground">Step 3: Account Status</h2>
+              <p className="text-sm text-muted-foreground mt-1">Are you a new applicant or reactivating?</p>
               <div className="grid sm:grid-cols-2 gap-4 mt-6">
                 <button
                   type="button"
@@ -460,9 +460,9 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                     accountStatus === "new" ? "border-brand bg-brand/5" : "border-border hover:border-brand/40"
                   }`}
                 >
-                  <UserPlus className={`w-7 h-7 ${accountStatus === "new" ? "text-brand" : "text-charcoal/40"}`} />
-                  <div className="font-semibold text-charcoal mt-3">New Account</div>
-                  <div className="text-xs text-charcoal/60 mt-1">Brand new application</div>
+                  <UserPlus className={`w-7 h-7 ${accountStatus === "new" ? "text-brand" : "text-muted-foreground/60"}`} />
+                  <div className="font-semibold text-foreground mt-3">New Account</div>
+                  <div className="text-xs text-muted-foreground mt-1">Brand new application</div>
                 </button>
 
                 {userRole === "GrabCar" ? (
@@ -475,15 +475,15 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                         : "border-border hover:border-brand/40"
                     }`}
                   >
-                    <RefreshCw className={`w-7 h-7 ${accountStatus === "reactivation" ? "text-brand" : "text-charcoal/40"}`} />
-                    <div className="font-semibold text-charcoal mt-3">Reactivation</div>
-                    <div className="text-xs text-charcoal/60 mt-1">Restore existing account</div>
+                    <RefreshCw className={`w-7 h-7 ${accountStatus === "reactivation" ? "text-brand" : "text-muted-foreground/60"}`} />
+                    <div className="font-semibold text-foreground mt-3">Reactivation</div>
+                    <div className="text-xs text-muted-foreground mt-1">Restore existing account</div>
                   </button>
                 ) : (
-                  <div className="p-6 rounded-2xl border-2 border-border bg-surface-muted/40 opacity-80">
+                  <div className="p-6 rounded-2xl border-2 border-border bg-muted/40/40 opacity-80">
                     <AlertCircle className="w-7 h-7 text-amber-600" />
-                    <div className="font-semibold text-charcoal mt-3">Reactivation Not Supported</div>
-                    <div className="text-xs text-charcoal/60 mt-1 leading-relaxed">
+                    <div className="font-semibold text-foreground mt-3">Reactivation Not Supported</div>
+                    <div className="text-xs text-muted-foreground mt-1 leading-relaxed">
                       GrabFood reactivation is not supported here. Please use the Grab Driver app or visit Grab HQ.
                     </div>
                   </div>
@@ -495,8 +495,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           {/* STEP 4 */}
           {step === 4 && (
             <div>
-              <h2 className="text-2xl font-bold text-charcoal">Step 4: Eligibility Check</h2>
-              <p className="text-sm text-charcoal/60 mt-1">Please answer the following.</p>
+              <h2 className="text-2xl font-bold text-foreground">Step 4: Eligibility Check</h2>
+              <p className="text-sm text-muted-foreground mt-1">Please answer the following.</p>
 
               <div className="mt-6 space-y-6">
                 <div>
@@ -562,7 +562,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                 {eligibilityPassed && (
                   <div className="p-4 rounded-xl border border-brand/30 bg-brand/5 flex items-start gap-3">
                     <ShieldCheck className="w-5 h-5 text-brand mt-0.5 shrink-0" />
-                    <div className="text-sm text-charcoal/80">You meet the eligibility requirements. You may continue.</div>
+                    <div className="text-sm text-foreground/80">You meet the eligibility requirements. You may continue.</div>
                   </div>
                 )}
               </div>
@@ -572,7 +572,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           {/* STEP 5 — GrabCar */}
           {step === 5 && userRole === "GrabCar" && (
             <div>
-              <h2 className="text-2xl font-bold text-charcoal">Step 5: PSV License & Vehicle Information</h2>
+              <h2 className="text-2xl font-bold text-foreground">Step 5: PSV License & Vehicle Information</h2>
               <div className="mt-6 space-y-6">
                 <div>
                   <Label>Do you have a PSV (Public Service Vehicle) License?</Label>
@@ -629,7 +629,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           {/* STEP 5 — GrabFood */}
           {step === 5 && userRole === "GrabFood" && (
             <div>
-              <h2 className="text-2xl font-bold text-charcoal">Step 5: Vehicle Information</h2>
+              <h2 className="text-2xl font-bold text-foreground">Step 5: Vehicle Information</h2>
               <div className="mt-6 space-y-6">
                 <div>
                   <Label>Do you have a motorcycle?</Label>
@@ -668,8 +668,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           {/* STEP 6 */}
           {step === 6 && (
             <div>
-              <h2 className="text-2xl font-bold text-charcoal">Step 6: Personal Information</h2>
-              <p className="text-sm text-charcoal/60 mt-1">We'll contact you using these details.</p>
+              <h2 className="text-2xl font-bold text-foreground">Step 6: Personal Information</h2>
+              <p className="text-sm text-muted-foreground mt-1">We'll contact you using these details.</p>
               <div className="mt-6 grid sm:grid-cols-2 gap-4">
                 <div className="sm:col-span-2">
                   <Label>Full Name</Label>

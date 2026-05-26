@@ -104,8 +104,8 @@ const Contact = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" /> Follow us
           </div>
-          <h2 className="text-2xl md:text-3xl font-bold text-charcoal">Stay connected with Grab Hub Puchong</h2>
-          <p className="text-charcoal/60 mt-2">Follow our latest updates, announcements, and opportunities.</p>
+          <h2 className="text-2xl md:text-3xl font-bold text-foreground">Stay connected with Grab Hub Puchong</h2>
+          <p className="text-muted-foreground mt-2">Follow our latest updates, announcements, and opportunities.</p>
         </div>
         <div className="grid md:grid-cols-3 gap-5">
           {socials.map((s) => (
@@ -114,8 +114,8 @@ const Contact = () => {
               <div className={`w-12 h-12 rounded-xl bg-gradient-to-br ${s.accent} text-white flex items-center justify-center shadow-lg`}>
                 <s.icon className="w-6 h-6" />
               </div>
-              <div className="font-bold text-charcoal mt-4 text-lg">{s.name}</div>
-              <p className="text-sm text-charcoal/60 mt-1.5 min-h-[40px]">{s.desc}</p>
+              <div className="font-bold text-foreground mt-4 text-lg">{s.name}</div>
+              <p className="text-sm text-muted-foreground mt-1.5 min-h-[40px]">{s.desc}</p>
               <Button asChild className="mt-4 w-full gradient-brand">
                 <a href={s.href} target="_blank" rel="noreferrer">{s.cta}</a>
               </Button>
@@ -131,11 +131,11 @@ const Contact = () => {
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
               <MapPin className="w-3.5 h-3.5" /> Visit us
             </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-charcoal">Find Grab Hub Puchong</h2>
-            <p className="text-charcoal/60 mt-2">Drop by our hub for in-person registration, document verification, and quick help.</p>
-            <div className="mt-5 space-y-1 text-charcoal">
+            <h2 className="text-2xl md:text-3xl font-bold text-foreground">Find Grab Hub Puchong</h2>
+            <p className="text-muted-foreground mt-2">Drop by our hub for in-person registration, document verification, and quick help.</p>
+            <div className="mt-5 space-y-1 text-foreground">
               <div className="font-semibold">Grab Hub Puchong</div>
-              <div className="text-charcoal/70 text-sm">Puchong, Selangor, Malaysia</div>
+              <div className="text-foreground/80 text-sm">Puchong, Selangor, Malaysia</div>
             </div>
             <div className="grid sm:grid-cols-2 gap-3 mt-6">
               <Button asChild className="gradient-brand">
@@ -151,7 +151,7 @@ const Contact = () => {
             </div>
           </div>
           <div className="bg-gradient-to-br from-brand/10 via-surface-muted to-brand/5 min-h-[260px] flex items-center justify-center relative">
-            <div className="text-center text-charcoal/50 px-6">
+            <div className="text-center text-muted-foreground px-6">
               <MapPin className="w-10 h-10 mx-auto text-brand/60" />
               <div className="text-sm mt-2 font-medium">Map preview</div>
               <div className="text-xs">Puchong, Selangor</div>
@@ -166,8 +166,8 @@ const Contact = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
             <Sparkles className="w-3.5 h-3.5" /> Careers
           </div>
-          <h3 className="text-2xl font-bold text-charcoal">Join Our Team</h3>
-          <p className="text-sm text-charcoal/60 mt-1.5">
+          <h3 className="text-2xl font-bold text-foreground">Join Our Team</h3>
+          <p className="text-sm text-muted-foreground mt-1.5">
             Interested in joining Grab Hub Puchong? Submit your details and resume.
           </p>
           <form onSubmit={onSubmit} className="mt-6 grid gap-4">
@@ -199,21 +199,21 @@ const Contact = () => {
                   <button
                     type="button"
                     onClick={() => fileRef.current?.click()}
-                    className="w-full border-2 border-dashed border-border rounded-lg p-6 flex flex-col items-center justify-center gap-2 text-charcoal/60 hover:border-brand hover:bg-brand/5 transition-colors"
+                    className="w-full border-2 border-dashed border-border rounded-lg p-6 flex flex-col items-center justify-center gap-2 text-muted-foreground hover:border-brand hover:bg-brand/5 transition-colors"
                   >
                     <Upload className="w-6 h-6 text-brand" />
-                    <div className="text-sm font-medium text-charcoal">Click to upload your resume</div>
+                    <div className="text-sm font-medium text-foreground">Click to upload your resume</div>
                     <div className="text-xs">PDF only · One file only · Max 10MB</div>
                   </button>
                 ) : (
-                  <div className="flex items-center justify-between gap-3 border border-border rounded-lg p-3 bg-surface-muted">
+                  <div className="flex items-center justify-between gap-3 border border-border rounded-lg p-3 bg-muted/40">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="w-9 h-9 rounded-md bg-brand/10 text-brand flex items-center justify-center shrink-0">
                         <FileText className="w-4 h-4" />
                       </div>
                       <div className="min-w-0">
-                        <div className="text-sm font-medium text-charcoal truncate">{resume.name}</div>
-                        <div className="text-xs text-charcoal/60">{(resume.size / 1024).toFixed(0)} KB · PDF</div>
+                        <div className="text-sm font-medium text-foreground truncate">{resume.name}</div>
+                        <div className="text-xs text-muted-foreground">{(resume.size / 1024).toFixed(0)} KB · PDF</div>
                       </div>
                     </div>
                     <Button type="button" variant="ghost" size="sm" onClick={() => { setResume(null); if (fileRef.current) fileRef.current.value = ""; }}>
@@ -222,7 +222,7 @@ const Contact = () => {
                   </div>
                 )}
               </div>
-              <p className="text-xs text-charcoal/50 mt-2">Please upload your resume in PDF format only. One file only.</p>
+              <p className="text-xs text-muted-foreground mt-2">Please upload your resume in PDF format only. One file only.</p>
             </div>
             <Button type="submit" disabled={submitting} className="gradient-brand">
               {submitting ? "Submitting..." : "Submit Application"}
@@ -234,13 +234,13 @@ const Contact = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
             FAQ
           </div>
-          <h3 className="text-2xl font-bold text-charcoal">Frequently asked</h3>
-          <p className="text-sm text-charcoal/60 mt-1.5">Quick answers to common questions.</p>
+          <h3 className="text-2xl font-bold text-foreground">Frequently asked</h3>
+          <p className="text-sm text-muted-foreground mt-1.5">Quick answers to common questions.</p>
           <Accordion type="single" collapsible className="mt-4">
             {faqs.map((f, i) => (
               <AccordionItem key={i} value={`item-${i}`}>
-                <AccordionTrigger className="text-left text-sm font-semibold text-charcoal">{f.q}</AccordionTrigger>
-                <AccordionContent className="text-sm text-charcoal/70">{f.a}</AccordionContent>
+                <AccordionTrigger className="text-left text-sm font-semibold text-foreground">{f.q}</AccordionTrigger>
+                <AccordionContent className="text-sm text-foreground/80">{f.a}</AccordionContent>
               </AccordionItem>
             ))}
           </Accordion>

@@ -19,8 +19,8 @@ const Guide = () => (
       {guides.map((g) => (
         <Card key={g.title} className="p-6 shadow-card-hover">
           <g.icon className="w-6 h-6 text-brand" />
-          <h3 className="font-semibold text-charcoal mt-4">{g.title}</h3>
-          <p className="text-sm text-charcoal/60 mt-2">{g.desc}</p>
+          <h3 className="font-semibold text-foreground mt-4">{g.title}</h3>
+          <p className="text-sm text-muted-foreground mt-2">{g.desc}</p>
           <Button asChild variant="link" className="px-0 mt-3 text-brand"><Link to="/register">Get started →</Link></Button>
         </Card>
       ))}

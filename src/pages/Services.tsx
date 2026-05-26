@@ -23,11 +23,11 @@ const Services = () => (
               <s.icon className="w-6 h-6" />
             </div>
             <div className="flex-1">
-              <h3 className="text-xl font-bold text-charcoal">{s.title}</h3>
-              <p className="text-sm text-charcoal/65 mt-2">{s.desc}</p>
+              <h3 className="text-xl font-bold text-foreground">{s.title}</h3>
+              <p className="text-sm text-muted-foreground mt-2">{s.desc}</p>
               <ul className="mt-4 space-y-1.5">
                 {s.benefits.map((b) => (
-                  <li key={b} className="flex items-center gap-2 text-sm text-charcoal/75">
+                  <li key={b} className="flex items-center gap-2 text-sm text-foreground/85">
                     <Check className="w-4 h-4 text-brand" /> {b}
                   </li>
                 ))}

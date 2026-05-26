@@ -37,8 +37,8 @@ const Articles = () => (
             <div className="h-40 gradient-brand opacity-90" />
             <div className="p-5">
               <Badge variant="outline" className="text-brand border-brand/30">{a.category}</Badge>
-              <h3 className="font-semibold text-charcoal mt-3">{a.title}</h3>
-              <p className="text-sm text-charcoal/60 mt-2">{a.excerpt}</p>
+              <h3 className="font-semibold text-foreground mt-3">{a.title}</h3>
+              <p className="text-sm text-muted-foreground mt-2">{a.excerpt}</p>
               <Button variant="link" className="px-0 mt-2 text-brand">Read more →</Button>
             </div>
           </Card>
