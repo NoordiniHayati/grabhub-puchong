@@ -64,6 +64,48 @@ export const Navbar = () => {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const [activeId, setActiveId] = useState<string>("home");
+  const isHome = location.pathname === "/";
+
+  // Scroll-spy on homepage sections
+  useEffect(() => {
+    if (!isHome) return;
+    const ids = links.map((l) => l.id);
+    const els = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => !!el);
+    if (els.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible[0]) setActiveId(visible[0].target.id);
+      },
+      { rootMargin: "-40% 0px -50% 0px", threshold: [0, 0.25, 0.5, 0.75, 1] },
+    );
+    els.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [isHome, location.pathname]);
+
+  const goToSection = useCallback(
+    (id: string) => {
+      setOpen(false);
+      if (!isHome) {
+        navigate(`/#${id}`);
+        return;
+      }
+      const el = document.getElementById(id);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        setActiveId(id);
+        history.replaceState(null, "", `#${id}`);
+      }
+    },
+    [isHome, navigate],
+  );
+
   const isLoggedIn = !!session && !!profile && profile.status === "active";
   const showEditHomepage =
     !loading &&
