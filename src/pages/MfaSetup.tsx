@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { Loader2, ShieldCheck, Smartphone } from "lucide-react";
 import { Card } from "@/components/ui/card";
@@ -19,9 +19,51 @@ const MfaSetup = () => {
   const [secret, setSecret] = useState<string | null>(null);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
-  const [enrolling, setEnrolling] = useState(true);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [checking, setChecking] = useState(true);
+  const [enrolling, setEnrolling] = useState(false);
+  const [guardActive, setGuardActive] = useState(false);
   const [verifying, setVerifying] = useState(false);
   const startedRef = useRef(false);
+  const factorIdRef = useRef<string | null>(null);
+  const setupVerifiedRef = useRef(false);
+  const exitingRef = useRef(false);
+
+  useEffect(() => {
+    factorIdRef.current = factorId;
+  }, [factorId]);
+
+  const cleanExistingFactors = useCallback(async () => {
+    const { data: list, error: listErr } = await supabase.auth.mfa.listFactors();
+    if (listErr) throw listErr;
+
+    const verified = list?.totp?.find((f) => (f.status as string) === "verified");
+    if (verified) {
+      setGuardActive(false);
+      toast({
+        title: "MFA already set up",
+        description: "Please verify your code.",
+      });
+      navigate("/mfa-verify", { replace: true });
+      return false;
+    }
+
+    const unverified = list?.totp?.filter((f) => (f.status as string) !== "verified") ?? [];
+    for (const f of unverified) {
+      const { error: unenrollErr } = await supabase.auth.mfa.unenroll({ factorId: f.id });
+      if (unenrollErr) throw unenrollErr;
+    }
+
+    if (unverified.length > 0) {
+      setNotice("Previous incomplete MFA setup was cleared. Generate a fresh QR code to continue.");
+    }
+
+    setFactorId(null);
+    setQr(null);
+    setSecret(null);
+    setCode("");
+    return true;
+  }, [navigate]);
 
   useEffect(() => {
     if (authLoading) return;
@@ -32,55 +74,132 @@ const MfaSetup = () => {
     if (startedRef.current) return;
     startedRef.current = true;
 
+    setGuardActive(true);
+
     let cancelled = false;
     (async () => {
       try {
-        const { data: list, error: listErr } = await supabase.auth.mfa.listFactors();
-        if (listErr) throw listErr;
-
-        const verified = list?.totp?.find((f) => f.status === "verified");
-        if (verified) {
-          toast({
-            title: "MFA already set up",
-            description: "Please verify your code.",
-          });
-          navigate("/mfa-verify", { replace: true });
-          return;
-        }
-
-        const unverified = list?.totp?.filter((f) => (f.status as string) !== "verified") ?? [];
-        for (const f of unverified) {
-          await supabase.auth.mfa.unenroll({ factorId: f.id });
-        }
-
+        const canGenerate = await cleanExistingFactors();
         if (cancelled) return;
-
-        const friendlyName = `Grab Hub Staff Authenticator - ${Date.now()}`;
-        const { data, error: enrollErr } = await supabase.auth.mfa.enroll({
-          factorType: "totp",
-          friendlyName,
-        });
-        if (cancelled) return;
-        if (enrollErr || !data) {
-          setError(enrollErr?.message || "Could not start MFA enrollment.");
-          setEnrolling(false);
-          return;
-        }
-        setFactorId(data.id);
-        setQr(data.totp.qr_code);
-        setSecret(data.totp.secret);
-        setEnrolling(false);
+        if (canGenerate) setChecking(false);
       } catch (e: any) {
         if (cancelled) return;
-        setError(e?.message || "Could not start MFA enrollment.");
-        setEnrolling(false);
+        setError(e?.message || "Could not prepare MFA setup.");
+        setChecking(false);
       }
     })();
 
     return () => {
       cancelled = true;
     };
-  }, [authLoading, user, navigate]);
+  }, [authLoading, user, navigate, cleanExistingFactors]);
+
+  const abandonSetup = useCallback(async () => {
+    if (exitingRef.current || setupVerifiedRef.current) return;
+    exitingRef.current = true;
+    setGuardActive(false);
+
+    const activeFactorId = factorIdRef.current;
+    if (activeFactorId) {
+      await supabase.auth.mfa.unenroll({ factorId: activeFactorId }).catch(() => undefined);
+    }
+
+    await supabase.auth.signOut();
+    navigate("/staff-login?mfa_abandoned=1", { replace: true });
+  }, [navigate]);
+
+  useEffect(() => {
+    if (!guardActive) return;
+
+    window.history.pushState({ mfaSetupGuard: true }, "", window.location.href);
+
+    const handlePopState = () => {
+      void abandonSetup();
+    };
+
+    const handleClick = (event: MouseEvent) => {
+      const target = event.target as HTMLElement | null;
+      const anchor = target?.closest("a[href]") as HTMLAnchorElement | null;
+      if (!anchor || anchor.target === "_blank" || anchor.hasAttribute("download")) return;
+
+      const href = anchor.getAttribute("href");
+      if (!href || href.startsWith("#")) return;
+
+      event.preventDefault();
+      event.stopPropagation();
+      void abandonSetup();
+    };
+
+    window.addEventListener("popstate", handlePopState);
+    document.addEventListener("click", handleClick, true);
+
+    return () => {
+      window.removeEventListener("popstate", handlePopState);
+      document.removeEventListener("click", handleClick, true);
+    };
+  }, [guardActive, abandonSetup]);
+
+  useEffect(() => {
+    if (!factorId || setupVerifiedRef.current) return;
+
+    const handleBeforeUnload = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "Do not leave this page until MFA setup is complete.";
+    };
+
+    const handlePageHide = () => {
+      const activeFactorId = factorIdRef.current;
+      if (!activeFactorId || setupVerifiedRef.current) return;
+      void supabase.auth.mfa.unenroll({ factorId: activeFactorId });
+      void supabase.auth.signOut();
+    };
+
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("pagehide", handlePageHide);
+
+    return () => {
+      window.removeEventListener("beforeunload", handleBeforeUnload);
+      window.removeEventListener("pagehide", handlePageHide);
+    };
+  }, [factorId]);
+
+  const handleGenerateQr = async () => {
+    setError(null);
+    setNotice(null);
+    setEnrolling(true);
+
+    try {
+      const canGenerate = await cleanExistingFactors();
+      if (!canGenerate) return;
+
+      const friendlyName = `Grab Hub Staff Authenticator - ${Date.now()}`;
+      const { data, error: enrollErr } = await supabase.auth.mfa.enroll({
+        factorType: "totp",
+        friendlyName,
+      });
+
+      if (enrollErr || !data) {
+        const message = enrollErr?.message || "Could not generate MFA QR code.";
+        if (message.toLowerCase().includes("maximum number") || message.toLowerCase().includes("unenroll")) {
+          const canRetry = await cleanExistingFactors();
+          if (canRetry) {
+            setNotice("Existing MFA factors were refreshed. Generate a new QR code to continue.");
+          }
+          return;
+        }
+        setError(message);
+        return;
+      }
+
+      setFactorId(data.id);
+      setQr(data.totp.qr_code);
+      setSecret(data.totp.secret);
+    } catch (e: any) {
+      setError(e?.message || "Could not generate MFA QR code.");
+    } finally {
+      setEnrolling(false);
+    }
+  };
 
   const handleVerify = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -107,6 +226,15 @@ const MfaSetup = () => {
       return;
     }
 
+    const { data: assurance, error: assuranceErr } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (assuranceErr || assurance?.currentLevel !== "aal2") {
+      setError("MFA was enabled, but this session was not fully verified. Please try again.");
+      setVerifying(false);
+      return;
+    }
+
+    setupVerifiedRef.current = true;
+    setGuardActive(false);
     await refreshAal();
 
     const path =
@@ -116,12 +244,8 @@ const MfaSetup = () => {
     navigate(path, { replace: true });
   };
 
-  const handleCancel = async () => {
-    if (factorId) {
-      await supabase.auth.mfa.unenroll({ factorId });
-    }
-    await supabase.auth.signOut();
-    navigate("/staff-login", { replace: true });
+  const handleCancel = () => {
+    void abandonSetup();
   };
 
   return (
