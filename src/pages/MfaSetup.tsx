@@ -21,6 +21,7 @@ const MfaSetup = () => {
   const [error, setError] = useState<string | null>(null);
   const [enrolling, setEnrolling] = useState(true);
   const [verifying, setVerifying] = useState(false);
+  const startedRef = useRef(false);
 
   useEffect(() => {
     if (authLoading) return;
@@ -28,36 +29,52 @@ const MfaSetup = () => {
       navigate("/staff-login", { replace: true });
       return;
     }
+    if (startedRef.current) return;
+    startedRef.current = true;
 
     let cancelled = false;
     (async () => {
-      // Clean up any unverified TOTP factors first
-      const { data: list } = await supabase.auth.mfa.listFactors();
-      const verified = list?.totp?.find((f) => f.status === "verified");
-      if (verified) {
-        // Already enrolled — skip to verify
-        navigate("/mfa-verify", { replace: true });
-        return;
-      }
-      const unverified = list?.totp?.filter((f) => (f.status as string) !== "verified") ?? [];
-      for (const f of unverified) {
-        await supabase.auth.mfa.unenroll({ factorId: f.id });
-      }
+      try {
+        const { data: list, error: listErr } = await supabase.auth.mfa.listFactors();
+        if (listErr) throw listErr;
 
-      const { data, error: enrollErr } = await supabase.auth.mfa.enroll({
-        factorType: "totp",
-        friendlyName: `Authenticator (${new Date().toISOString().slice(0, 10)})`,
-      });
-      if (cancelled) return;
-      if (enrollErr || !data) {
-        setError(enrollErr?.message || "Could not start MFA enrollment.");
+        const verified = list?.totp?.find((f) => f.status === "verified");
+        if (verified) {
+          toast({
+            title: "MFA already set up",
+            description: "Please verify your code.",
+          });
+          navigate("/mfa-verify", { replace: true });
+          return;
+        }
+
+        const unverified = list?.totp?.filter((f) => (f.status as string) !== "verified") ?? [];
+        for (const f of unverified) {
+          await supabase.auth.mfa.unenroll({ factorId: f.id });
+        }
+
+        if (cancelled) return;
+
+        const friendlyName = `Grab Hub Staff Authenticator - ${Date.now()}`;
+        const { data, error: enrollErr } = await supabase.auth.mfa.enroll({
+          factorType: "totp",
+          friendlyName,
+        });
+        if (cancelled) return;
+        if (enrollErr || !data) {
+          setError(enrollErr?.message || "Could not start MFA enrollment.");
+          setEnrolling(false);
+          return;
+        }
+        setFactorId(data.id);
+        setQr(data.totp.qr_code);
+        setSecret(data.totp.secret);
         setEnrolling(false);
-        return;
+      } catch (e: any) {
+        if (cancelled) return;
+        setError(e?.message || "Could not start MFA enrollment.");
+        setEnrolling(false);
       }
-      setFactorId(data.id);
-      setQr(data.totp.qr_code);
-      setSecret(data.totp.secret);
-      setEnrolling(false);
     })();
 
     return () => {
