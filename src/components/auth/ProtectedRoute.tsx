@@ -9,7 +9,7 @@ interface Props {
 }
 
 export const ProtectedRoute = ({ role, children }: Props) => {
-  const { user, profile, loading, aal, nextAal } = useAuth();
+  const { user, profile, loading, aal, hasVerifiedTotp } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -37,11 +37,10 @@ export const ProtectedRoute = ({ role, children }: Props) => {
   }
 
   // Enforce AAL2 before allowing dashboard access
-  if (nextAal === "aal2" && aal !== "aal2") {
+  if (hasVerifiedTotp === true && aal !== "aal2") {
     return <Navigate to="/mfa-verify" replace />;
   }
-  if (nextAal === "aal1" && aal === "aal1") {
-    // No MFA factor enrolled yet
+  if (hasVerifiedTotp === false && aal === "aal1") {
     return <Navigate to="/mfa-setup" replace />;
   }
 
