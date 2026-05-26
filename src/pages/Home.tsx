@@ -5,10 +5,6 @@ import {
   Car,
   Bike,
   RefreshCw,
-  Sparkles,
-  Activity,
-  CalendarClock,
-  ShieldCheck,
   CheckCircle2,
   BookOpen,
   FileText,
@@ -20,8 +16,11 @@ import {
   Target,
   Award,
   Clock,
-  PlayCircle,
+  ChevronsLeft,
+  ChevronsRight,
+  ChevronsDown,
 } from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionBadge } from "@/components/site/SectionBadge";
@@ -29,6 +28,8 @@ import { useHomepageContent } from "@/hooks/useHomepageContent";
 import { HomepageEditPanel } from "@/components/site/HomepageEditPanel";
 import { useHomepageEdit } from "@/context/HomepageEditContext";
 import aboutHub from "@/assets/about-hub.jpg";
+import heroDriver from "@/assets/hero-driver.jpg";
+
 
 /* =========================================================
    Grab Hub Puchong — Home (Premium Dark-Green Enterprise)
@@ -120,128 +121,106 @@ const Home = () => {
         onSaved={(next) => setContent(next)}
       />
 
-      {/* ================= HERO ================= */}
+      {/* ================= HERO (original layout, modernized) ================= */}
       <section className="relative overflow-hidden">
         <div className="absolute inset-0 gradient-hero" />
-        <div className="absolute inset-0 bg-grid opacity-[0.07] animate-grid pointer-events-none" />
+        <div className="absolute inset-0 bg-grid opacity-[0.06] animate-grid pointer-events-none" />
         <div className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-brand/20 blur-[150px] animate-glow" />
-        <div className="absolute -bottom-40 right-0 w-[520px] h-[520px] rounded-full bg-brand-glow/15 blur-[150px]" />
+        <div className="absolute -bottom-40 right-0 w-[520px] h-[520px] rounded-full bg-brand-glow/12 blur-[150px]" />
 
-        <div className="container relative pt-14 pb-20 lg:pt-20 lg:pb-28 grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
-          <motion.div initial="hidden" animate="show" variants={fadeUp}>
-            <SectionBadge>
-              <Sparkles className="w-3.5 h-3.5" />
-              Official-style onboarding hub · Puchong
-            </SectionBadge>
+        <div className="container relative pt-10 pb-10 md:pt-14 md:pb-14">
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6, ease: [0.2, 0.7, 0.2, 1] }}
+            className="relative rounded-[2rem] md:rounded-[2.5rem] p-1 shadow-elev"
+            style={{ background: "linear-gradient(135deg, hsl(var(--brand) / 0.55), hsl(var(--brand-glow) / 0.25) 45%, hsl(var(--brand) / 0.55))" }}
+          >
+            <div className="absolute -inset-4 rounded-[2.75rem] bg-brand/15 blur-3xl pointer-events-none animate-glow" />
 
-            <h1 className="mt-6 text-[2.4rem] sm:text-5xl lg:text-[3.75rem] font-display font-bold leading-[1.04] tracking-tight text-foreground">
-              From application to activation —{" "}
-              <span className="text-gradient-brand">manage your Grab journey with clarity.</span>
-            </h1>
+            <div className="relative rounded-[1.85rem] md:rounded-[2.3rem] glass-strong overflow-hidden">
+              <div className="grid lg:grid-cols-[1.05fr_1fr] gap-8 lg:gap-10 p-6 sm:p-10 lg:p-14 items-center">
+                {/* LEFT — headline + copy + CTA (matches original positioning) */}
+                <div className="relative">
+                  <motion.h1
+                    initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, delay: 0.1 }}
+                    className="font-display font-bold uppercase tracking-tight text-foreground leading-[1.02] text-[2.4rem] sm:text-5xl lg:text-[3.6rem]"
+                  >
+                    <span className="block">Start Earning</span>
+                    <span className="block mt-2 text-gradient-brand drop-shadow-[0_0_24px_hsl(var(--brand)/0.45)]">
+                      With Grab
+                    </span>
+                    <span className="block mt-2">Today</span>
+                  </motion.h1>
 
-            <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-xl leading-relaxed">
-              Grab Hub Puchong helps applicants prepare, submit and track GrabCar and GrabFood
-              registration support through a structured digital process.
-            </p>
+                  <motion.p
+                    initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, delay: 0.2 }}
+                    className="mt-6 text-base md:text-[1.05rem] text-muted-foreground max-w-xl leading-relaxed"
+                  >
+                    Join thousands of drivers in Puchong who are earning flexible income on their own
+                    schedule. Whether you want to drive passengers or deliver food, we'll help you get started.
+                  </motion.p>
 
-            <ul className="mt-7 grid sm:grid-cols-2 gap-2.5 max-w-lg">
-              {[
-                "Guided registration flow",
-                "Eligibility checks first",
-                "Walk-in or online intake",
-                "Staff-assisted follow-up",
-              ].map((b) => (
-                <li key={b} className="flex items-center gap-2.5 text-sm text-foreground/85">
-                  <span className="w-5 h-5 rounded-md gradient-brand flex items-center justify-center shrink-0 shadow-brand">
-                    <CheckCircle2 className="w-3 h-3 text-brand-foreground" />
-                  </span>
-                  {b}
-                </li>
-              ))}
-            </ul>
+                  <motion.div
+                    initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.7, delay: 0.3 }}
+                    className="mt-9 flex items-center gap-3 sm:gap-5"
+                  >
+                    <ChevronsLeft className="w-6 h-6 sm:w-7 sm:h-7 text-brand/70 animate-pulse" />
+                    <Link
+                      to="/register"
+                      className="group relative inline-flex items-center justify-center gap-2 px-7 sm:px-9 h-12 sm:h-14 rounded-md gradient-brand text-brand-foreground font-display font-bold uppercase tracking-wider text-sm sm:text-base shadow-brand hover:shadow-neon transition-all hover:-translate-y-0.5"
+                    >
+                      <span>Register Now</span>
+                      <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+                      <span className="absolute inset-0 rounded-md ring-1 ring-brand-foreground/20 pointer-events-none" />
+                    </Link>
+                    <ChevronsRight className="w-6 h-6 sm:w-7 sm:h-7 text-brand/70 animate-pulse" />
+                  </motion.div>
+                </div>
 
-            <div className="flex flex-wrap items-center gap-3 mt-9">
-              <Button asChild size="lg" className="gradient-brand shadow-brand hover:opacity-95 h-12 px-6 font-semibold rounded-full">
-                <Link to="/register">Begin Application <ArrowRight className="ml-1.5 w-4 h-4" /></Link>
-              </Button>
-              <Button asChild size="lg" variant="outline" className="h-12 px-6 rounded-full border-border/70 bg-foreground/[0.04] backdrop-blur hover:bg-foreground/[0.08]">
-                <Link to="/guide"><PlayCircle className="mr-1.5 w-4 h-4" /> View Applicant Guide</Link>
-              </Button>
+                {/* RIGHT — driver image (matches original) */}
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  transition={{ duration: 0.8, ease: [0.2, 0.7, 0.2, 1] }}
+                  className="relative"
+                >
+                  <div className="absolute -inset-3 rounded-3xl bg-brand/20 blur-2xl" />
+                  <div className="relative rounded-2xl md:rounded-3xl overflow-hidden border border-brand/30 shadow-neon">
+                    <img
+                      src={heroDriver}
+                      alt="Grab driver and passenger"
+                      className="w-full h-full object-cover aspect-[16/10] transition-transform duration-[1.2s] hover:scale-105"
+                      loading="eager"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-background/60 via-transparent to-transparent pointer-events-none" />
+                  </div>
+                  <div className="mt-3 text-xs uppercase tracking-[0.2em] text-muted-foreground/80 pl-1">
+                    Driver
+                  </div>
+                </motion.div>
+              </div>
             </div>
           </motion.div>
 
-          {/* Glass dashboard preview */}
-          <motion.div
-            initial={{ opacity: 0, y: 30, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.75, ease: [0.2, 0.7, 0.2, 1] }}
-            className="relative"
-          >
-            <div className="absolute -inset-6 bg-brand/15 rounded-[2.75rem] blur-3xl animate-glow" />
-            <Card className="relative glass-strong border-border/40 p-5 shadow-elev rounded-3xl">
-              <div className="flex items-center justify-between mb-4">
-                <div className="flex items-center gap-1.5">
-                  <div className="w-2.5 h-2.5 rounded-full bg-destructive/70" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-amber-400/70" />
-                  <div className="w-2.5 h-2.5 rounded-full bg-brand/80" />
-                </div>
-                <div className="text-[11px] font-mono text-muted-foreground">hub.grabhubpuchong.my</div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div className="col-span-2 glass p-4 rounded-2xl">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <div className="text-[10px] uppercase tracking-wider text-muted-foreground">Application progress</div>
-                      <div className="text-2xl font-display font-bold text-foreground mt-0.5">Step 4 of 6</div>
-                    </div>
-                    <div className="w-10 h-10 rounded-xl gradient-brand flex items-center justify-center shadow-brand">
-                      <Activity className="w-5 h-5 text-brand-foreground" />
-                    </div>
-                  </div>
-                  <div className="mt-3 h-2 rounded-full bg-foreground/5 overflow-hidden">
-                    <div className="h-full gradient-brand-glow" style={{ width: "66%" }} />
-                  </div>
-                  <div className="flex justify-between text-[10px] text-muted-foreground mt-2">
-                    <span>Submitted</span><span>Reviewing</span><span className="text-brand font-semibold">Verification</span><span>Activation</span>
-                  </div>
-                </div>
-
-                <div className="glass p-3 rounded-2xl">
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
-                    <ShieldCheck className="w-3 h-3" /> PSV Status
-                  </div>
-                  <div className="mt-1.5 text-lg font-display font-bold text-foreground">Scheduled</div>
-                  <div className="text-[11px] text-brand">Class on 12 Jun · 09:00</div>
-                </div>
-
-                <div className="glass p-3 rounded-2xl">
-                  <div className="flex items-center gap-2 text-[10px] uppercase tracking-wider text-muted-foreground">
-                    <CalendarClock className="w-3 h-3" /> Follow-Up
-                  </div>
-                  <div className="mt-1.5 text-lg font-display font-bold text-foreground">12 due</div>
-                  <div className="text-[11px] text-muted-foreground">3 overdue · 9 today</div>
-                </div>
-
-                <div className="glass p-3 rounded-2xl flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-brand/15 text-brand flex items-center justify-center"><Car className="w-4 h-4" /></div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">GrabCar</div>
-                    <div className="text-sm font-semibold text-foreground">38 active</div>
-                  </div>
-                </div>
-                <div className="glass p-3 rounded-2xl flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-brand-glow/15 text-brand-glow flex items-center justify-center"><Bike className="w-4 h-4" /></div>
-                  <div className="min-w-0">
-                    <div className="text-[10px] uppercase tracking-wider text-muted-foreground">GrabFood</div>
-                    <div className="text-sm font-semibold text-foreground">21 active</div>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </motion.div>
+          {/* Scroll-down indicator (matches original) */}
+          <div className="flex justify-center mt-10">
+            <motion.div
+              animate={{ y: [0, 8, 0] }}
+              transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
+              className="text-brand/60"
+              aria-hidden
+            >
+              <ChevronsDown className="w-8 h-8" />
+            </motion.div>
+          </div>
         </div>
       </section>
+
+
 
       {/* ================= SERVICES ================= */}
       <section className="container py-20 lg:py-28">
