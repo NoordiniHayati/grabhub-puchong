@@ -424,7 +424,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                       onClick={() => !disabled && selectLocation(o.v)}
                       className={`text-left p-4 rounded-xl border-2 transition-all ${
                         disabled
-                          ? "opacity-60 cursor-not-allowed border-border bg-muted/40/40"
+                          ? "opacity-60 cursor-not-allowed border-border bg-muted/40"
                           : selected
                           ? "border-brand bg-brand/5"
                           : "border-border hover:border-brand/40"
@@ -480,7 +480,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                     <div className="text-xs text-muted-foreground mt-1">Restore existing account</div>
                   </button>
                 ) : (
-                  <div className="p-6 rounded-2xl border-2 border-border bg-muted/40/40 opacity-80">
+                  <div className="p-6 rounded-2xl border-2 border-border bg-muted/40 opacity-80">
                     <AlertCircle className="w-7 h-7 text-amber-600" />
                     <div className="font-semibold text-foreground mt-3">Reactivation Not Supported</div>
                     <div className="text-xs text-muted-foreground mt-1 leading-relaxed">
