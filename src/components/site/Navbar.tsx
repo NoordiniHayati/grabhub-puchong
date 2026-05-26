@@ -1,6 +1,6 @@
 import { Link, NavLink, useNavigate, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
-import { Menu, X, LayoutDashboard, UserCog, LogOut, Loader2, Pencil } from "lucide-react";
+import { Menu, X, LayoutDashboard, UserCog, LogOut, Loader2, Pencil, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
 import { useAuth } from "@/context/AuthContext";
@@ -19,11 +19,11 @@ import { useHomepageEdit } from "@/context/HomepageEditContext";
 
 const links = [
   { to: "/", label: "Home" },
-  { to: "/about", label: "About Us" },
   { to: "/services", label: "Services" },
   { to: "/guide", label: "Guide" },
   { to: "/articles", label: "Articles" },
   { to: "/contact", label: "Contact" },
+  { to: "/about", label: "About" },
 ];
 
 const ROLE_LABEL: Record<string, string> = {
@@ -43,19 +43,26 @@ const initialsOf = (name?: string | null) =>
 
 export const Navbar = () => {
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
   const { profile, session, loading, signOut } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const { open: openEditor } = useHomepageEdit();
 
-  // If logged in but profile missing/inactive, sign out
   useEffect(() => {
     if (loading) return;
     if (session && profile && profile.status && profile.status !== "active") {
       signOut().catch(() => {});
     }
   }, [loading, session, profile, signOut]);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const isLoggedIn = !!session && !!profile && profile.status === "active";
   const showEditHomepage =
@@ -91,7 +98,7 @@ export const Navbar = () => {
           }`}
           aria-label="Account menu"
         >
-          <Avatar className="w-8 h-8 ring-2 ring-brand/30">
+          <Avatar className="w-8 h-8 ring-2 ring-brand/40">
             {photo ? <AvatarImage src={photo} alt={displayName} /> : null}
             <AvatarFallback
               className="text-xs font-semibold text-brand-foreground"
@@ -123,61 +130,69 @@ export const Navbar = () => {
   );
 
   return (
-    <header className="sticky top-0 z-50 glass-strong border-b border-border/60">
-      <div className="container flex items-center justify-between h-16">
-        <Logo />
-        <nav className="hidden lg:flex items-center gap-7">
-          {links.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.to === "/"}
-              className={({ isActive }) =>
-                `text-sm font-medium transition-colors hover:text-brand relative ${
-                  isActive ? "text-brand" : "text-muted-foreground"
-                }`
-              }
-            >
-              {l.label}
-            </NavLink>
-          ))}
-        </nav>
-        <div className="hidden lg:flex items-center gap-2">
-          {isLoggedIn ? (
-            <>
-              {showEditHomepage && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={openEditor}
-                  className="gap-1.5"
-                >
-                  <Pencil className="w-3.5 h-3.5" /> Edit Homepage
+    <header className="sticky top-0 z-50 pt-3 px-3 md:pt-4 md:px-6">
+      <div
+        className={`mx-auto max-w-6xl rounded-full transition-all duration-300 ${
+          scrolled ? "glass-strong shadow-elev" : "glass"
+        }`}
+      >
+        <div className="flex items-center justify-between h-14 pl-4 pr-2 md:pl-5 md:pr-3">
+          <Logo compact />
+
+          {/* Center nav as pill group */}
+          <nav className="hidden lg:flex items-center gap-1 bg-foreground/[0.04] rounded-full p-1 border border-border/40">
+            {links.map((l) => (
+              <NavLink
+                key={l.to}
+                to={l.to}
+                end={l.to === "/"}
+                className={({ isActive }) =>
+                  `relative px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
+                    isActive
+                      ? "text-brand bg-brand/10 ring-1 ring-brand/40 shadow-[0_0_18px_-6px_hsl(var(--brand)/0.6)]"
+                      : "text-muted-foreground hover:text-foreground"
+                  }`
+                }
+              >
+                {l.label}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="hidden lg:flex items-center gap-2">
+            {isLoggedIn ? (
+              <>
+                {showEditHomepage && (
+                  <Button size="sm" variant="outline" onClick={openEditor} className="gap-1.5 rounded-full">
+                    <Pencil className="w-3.5 h-3.5" /> Edit Homepage
+                  </Button>
+                )}
+                <ProfileMenu />
+                <Button asChild size="sm" className="gradient-brand shadow-brand rounded-full font-semibold">
+                  <Link to="/register">Register <ArrowRight className="w-3.5 h-3.5" /></Link>
                 </Button>
-              )}
-              <ProfileMenu />
-              <Button asChild size="sm" className="gradient-brand shadow-brand">
-                <Link to="/register">Register Now</Link>
-              </Button>
-            </>
-          ) : (
-            <>
-              <Button asChild variant="ghost" size="sm">
-                <Link to="/staff-login">Staff Login</Link>
-              </Button>
-              <Button asChild size="sm" className="gradient-brand shadow-brand">
-                <Link to="/register">Register Now</Link>
-              </Button>
-            </>
-          )}
+              </>
+            ) : (
+              <>
+                <Button asChild variant="ghost" size="sm" className="rounded-full bg-foreground/[0.06] hover:bg-foreground/[0.1] text-foreground">
+                  <Link to="/staff-login">Staff Portal</Link>
+                </Button>
+                <Button asChild size="sm" className="gradient-brand shadow-brand rounded-full font-semibold">
+                  <Link to="/register">Register <ArrowRight className="w-3.5 h-3.5" /></Link>
+                </Button>
+              </>
+            )}
+          </div>
+
+          <button className="lg:hidden p-2 rounded-full hover:bg-foreground/[0.06]" onClick={() => setOpen(!open)} aria-label="Menu">
+            {open ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
         </div>
-        <button className="lg:hidden p-2" onClick={() => setOpen(!open)} aria-label="Menu">
-          {open ? <X /> : <Menu />}
-        </button>
       </div>
+
       {open && (
-        <div className="lg:hidden border-t border-border/60 glass-strong">
-          <div className="container py-4 flex flex-col gap-3">
+        <div className="lg:hidden mx-auto max-w-6xl mt-2 rounded-3xl glass-strong p-4 animate-fade-in">
+          <div className="flex flex-col gap-1">
             {links.map((l) => (
               <NavLink
                 key={l.to}
@@ -185,35 +200,33 @@ export const Navbar = () => {
                 end={l.to === "/"}
                 onClick={() => setOpen(false)}
                 className={({ isActive }) =>
-                  `text-sm font-medium py-2 ${isActive ? "text-brand" : "text-foreground/80"}`
+                  `px-4 py-2.5 rounded-full text-sm font-medium ${
+                    isActive ? "bg-brand/10 text-brand ring-1 ring-brand/40" : "text-foreground/80"
+                  }`
                 }
               >
                 {l.label}
               </NavLink>
             ))}
+            <div className="h-px my-2 bg-border/60" />
             {isLoggedIn ? (
-              <div className="flex flex-col gap-2 pt-2 border-t border-border">
+              <div className="flex flex-col gap-2">
                 <ProfileMenu inMobile />
                 {showEditHomepage && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    onClick={() => { setOpen(false); openEditor(); }}
-                    className="gap-1.5 justify-start"
-                  >
+                  <Button size="sm" variant="outline" onClick={() => { setOpen(false); openEditor(); }} className="gap-1.5 justify-start rounded-full">
                     <Pencil className="w-3.5 h-3.5" /> Edit Homepage
                   </Button>
                 )}
-                <Button asChild size="sm" className="gradient-brand">
+                <Button asChild size="sm" className="gradient-brand rounded-full">
                   <Link to="/register" onClick={() => setOpen(false)}>Register Now</Link>
                 </Button>
               </div>
             ) : (
-              <div className="flex gap-2 pt-2">
-                <Button asChild variant="outline" size="sm" className="flex-1">
-                  <Link to="/staff-login" onClick={() => setOpen(false)}>Staff Login</Link>
+              <div className="flex gap-2">
+                <Button asChild variant="outline" size="sm" className="flex-1 rounded-full">
+                  <Link to="/staff-login" onClick={() => setOpen(false)}>Staff Portal</Link>
                 </Button>
-                <Button asChild size="sm" className="flex-1 gradient-brand">
+                <Button asChild size="sm" className="flex-1 gradient-brand rounded-full">
                   <Link to="/register" onClick={() => setOpen(false)}>Register</Link>
                 </Button>
               </div>
