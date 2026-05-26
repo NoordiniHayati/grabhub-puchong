@@ -270,12 +270,20 @@ const MfaSetup = () => {
             <div className="mt-5 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm">{error}</div>
           )}
 
-          {enrolling ? (
+          {notice && (
+            <div className="mt-5 p-3 rounded-lg bg-brand/10 border border-brand/30 text-brand text-sm">{notice}</div>
+          )}
+
+          {checking || enrolling ? (
             <div className="flex items-center justify-center py-10">
               <Loader2 className="w-6 h-6 animate-spin text-brand" />
             </div>
           ) : qr ? (
             <>
+              <div className="mt-5 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm font-medium">
+                Do not leave this page until setup is complete.
+              </div>
+
               <div className="mt-6 flex flex-col items-center gap-3">
                 <div className="bg-white p-3 rounded-xl">
                   <img src={qr} alt="MFA QR Code" className="w-48 h-48" />
@@ -314,7 +322,19 @@ const MfaSetup = () => {
                 </Button>
               </form>
             </>
-          ) : null}
+          ) : (
+            <div className="mt-6 grid gap-4">
+              <div className="rounded-lg border border-border/70 bg-background/40 p-4 text-sm text-muted-foreground">
+                Generate a new QR code only when you are ready to scan it with Microsoft Authenticator.
+              </div>
+              <Button type="button" onClick={handleGenerateQr} className="gradient-brand hover:opacity-95 shadow-brand w-full h-11 font-semibold">
+                Generate MFA QR Code
+              </Button>
+              <Button type="button" variant="ghost" onClick={handleCancel} className="text-muted-foreground">
+                Cancel and sign out
+              </Button>
+            </div>
+          )}
         </Card>
       </div>
     </div>
