@@ -125,36 +125,41 @@ const Contact = () => {
       </section>
 
       {/* Location section */}
-      <section className="container pb-16">
-        <Card className="overflow-hidden grid lg:grid-cols-2">
+      <section className="container pb-20">
+        <Card className="glass-strong overflow-hidden grid lg:grid-cols-2 border-border/40">
           <div className="p-8 md:p-10">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold mb-3">
-              <MapPin className="w-3.5 h-3.5" /> Visit us
-            </div>
-            <h2 className="text-2xl md:text-3xl font-bold text-foreground">Find Grab Hub Puchong</h2>
-            <p className="text-muted-foreground mt-2">Drop by our hub for in-person registration, document verification, and quick help.</p>
-            <div className="mt-5 space-y-1 text-foreground">
-              <div className="font-semibold">Grab Hub Puchong</div>
-              <div className="text-foreground/80 text-sm">Puchong, Selangor, Malaysia</div>
+            <span className="section-pill"><MapPin className="w-3 h-3 text-brand" /> Visit us</span>
+            <h2 className="text-3xl md:text-4xl font-display font-bold text-foreground mt-4 leading-tight">Find Grab Hub Puchong</h2>
+            <p className="text-muted-foreground mt-3">Drop by our hub for in-person registration, document verification, and quick help.</p>
+            <div className="mt-6 space-y-1">
+              <div className="font-display font-semibold text-foreground">Grab Hub Puchong</div>
+              <div className="text-muted-foreground text-sm">Puchong, Selangor, Malaysia</div>
             </div>
             <div className="grid sm:grid-cols-2 gap-3 mt-6">
-              <Button asChild className="gradient-brand">
+              <Button asChild className="gradient-brand shadow-brand font-semibold">
                 <a href={SOCIAL_LINKS.waze} target="_blank" rel="noreferrer">
                   <Navigation className="w-4 h-4 mr-1" /> Open in Waze
                 </a>
               </Button>
-              <Button asChild variant="outline">
+              <Button asChild variant="outline" className="border-border/70">
                 <a href={SOCIAL_LINKS.googleMaps} target="_blank" rel="noreferrer">
                   <MapPin className="w-4 h-4 mr-1" /> Open in Google Maps
                 </a>
               </Button>
             </div>
           </div>
-          <div className="bg-gradient-to-br from-brand/10 via-surface-muted to-brand/5 min-h-[260px] flex items-center justify-center relative">
-            <div className="text-center text-muted-foreground px-6">
-              <MapPin className="w-10 h-10 mx-auto text-brand/60" />
-              <div className="text-sm mt-2 font-medium">Map preview</div>
-              <div className="text-xs">Puchong, Selangor</div>
+          <div className="relative min-h-[280px] overflow-hidden border-l border-border/40">
+            <div className="absolute inset-0 gradient-hero" />
+            <div className="absolute inset-0 bg-grid opacity-[0.08] animate-grid" />
+            <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 rounded-full bg-brand/20 blur-3xl animate-glow" />
+            <div className="relative h-full flex items-center justify-center">
+              <div className="text-center px-6">
+                <div className="w-16 h-16 rounded-2xl glass-brand flex items-center justify-center text-brand mx-auto">
+                  <MapPin className="w-7 h-7" />
+                </div>
+                <div className="text-sm mt-3 font-display font-semibold text-foreground">Map preview</div>
+                <div className="text-xs text-muted-foreground">Puchong, Selangor</div>
+              </div>
             </div>
           </div>
         </Card>
