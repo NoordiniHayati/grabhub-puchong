@@ -1,10 +1,10 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   Car, Bike, MapPin, RefreshCw, UserPlus, ChevronLeft, ChevronRight,
-  Check, AlertCircle, Loader2, ShieldCheck, XCircle, Footprints,
+  Check, AlertCircle, Loader2, ShieldCheck, XCircle, Footprints, Ban, Info,
 } from "lucide-react";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -49,13 +49,13 @@ type UserRole = "GrabCar" | "GrabFood" | "";
 type AccountStatus = "new" | "reactivation" | "";
 type LocationChoice = "Klang Valley" | "Outside Klang Valley" | "Sabah & Sarawak" | "";
 
-const stepTitles = [
-  "Registration Type",
-  "Operating Location",
-  "Account Status",
-  "Eligibility Check",
-  "Vehicle Information",
-  "Personal Information",
+const STEPS = [
+  { short: "Personal", long: "Personal" },
+  { short: "Role", long: "Role" },
+  { short: "Location", long: "Location" },
+  { short: "Account", long: "Account" },
+  { short: "Eligibility", long: "Eligibility Check" },
+  { short: "Vehicle", long: "Vehicle Information" },
 ];
 
 const MALAYSIAN_STATES = [
@@ -65,17 +65,17 @@ const MALAYSIAN_STATES = [
 ];
 
 const GRABCAR_LICENSES = [
-  { v: "Full License D", label: "I have a Full License (D)", ok: true },
-  { v: "License P", label: "I only have a P License", ok: false },
+  { v: "Full License D", label: "Full License (D)", ok: true },
+  { v: "License P", label: "(P) License", ok: false },
+  { v: "License L", label: "(L) License", ok: false },
   { v: "No License", label: "I don't have a license", ok: false },
-  { v: "License L", label: "I only have L License", ok: false },
 ];
 
 const GRABFOOD_LICENSES = [
-  { v: "Full License B2 / B Full", label: "I have a Full License (B2 / B Full)", ok: true },
-  { v: "License P", label: "I only have a P License", ok: true },
+  { v: "Full License B2 / B Full", label: "Full License (B2 / B Full)", ok: true },
+  { v: "License P", label: "(P) License", ok: true },
+  { v: "License L", label: "(L) License", ok: false },
   { v: "No License", label: "I don't have a license", ok: false },
-  { v: "License L", label: "I only have L License", ok: false },
 ];
 
 interface RegisterProps {
@@ -86,7 +86,6 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [step, setStep] = useState(1);
-  const [maxStepReached, setMaxStepReached] = useState(1);
   const [submitting, setSubmitting] = useState(false);
 
   const [userRole, setUserRole] = useState<UserRole>("");
@@ -115,6 +114,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   const captchaRef = useRef<HTMLDivElement>(null);
   const widgetIdRef = useRef<number | null>(null);
 
+  const total = STEPS.length;
+
   useEffect(() => {
     if (step !== total) return;
     const renderWidget = () => {
@@ -126,9 +127,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
           "expired-callback": () => setCaptchaToken(null),
           "error-callback": () => setCaptchaToken(null),
         });
-      } catch {
-        /* already rendered */
-      }
+      } catch { /* already rendered */ }
     };
     if (window.grecaptcha) {
       renderWidget();
@@ -144,73 +143,59 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
         document.head.appendChild(s);
       }
     }
-  }, [step]);
+  }, [step, total]);
 
   const resetCaptcha = () => {
     setCaptchaToken(null);
-    try {
-      window.grecaptcha?.reset(widgetIdRef.current ?? undefined);
-    } catch {
-      /* noop */
-    }
+    try { window.grecaptcha?.reset(widgetIdRef.current ?? undefined); } catch { /* noop */ }
   };
 
-  const total = stepTitles.length;
-
-  const goTo = (n: number) => {
-    if (n > maxStepReached) {
-      toast({ title: "Please complete previous steps first." });
-      return;
-    }
-    setStep(n);
-  };
-  const advance = (n: number) => {
-    setStep(n);
-    setMaxStepReached((m) => Math.max(m, n));
-  };
   const back = () => setStep((s) => Math.max(1, s - 1));
+  const advance = (n: number) => setStep(Math.min(total, n));
 
-  // eligibility checks
+  // ---------- validations ----------
+  const personalValid =
+    isValidFullName(fullName) &&
+    isValidMalaysiaIC(icNumber) &&
+    isValidMalaysiaPhone(phone) &&
+    isValidGmail(email) &&
+    !!stateVal;
+
   const licenseOk = (() => {
     if (!licenseType) return false;
     const list = userRole === "GrabCar" ? GRABCAR_LICENSES : GRABFOOD_LICENSES;
     return list.find((l) => l.v === licenseType)?.ok ?? false;
   })();
-  const eligibilityPassed = blueIc === "Yes" && licenseOk && criminal === "clean";
-  const eligibilityFailed =
-    (blueIc === "No") ||
-    (criminal === "has_record") ||
-    (licenseType !== "" && !licenseOk);
+  const eligibilityAnswered = blueIc !== "" && licenseType !== "" && criminal !== "";
+  const eligibilityHasWarning = blueIc === "No" || criminal === "has_record" || (licenseType !== "" && !licenseOk);
+
+  const carYearValid = (() => {
+    const y = Number(carYear);
+    const now = new Date().getFullYear();
+    return /^\d{4}$/.test(carYear) && y >= 1990 && y <= now;
+  })();
 
   const canNext = (() => {
-    if (step === 1) return userRole !== "";
-    if (step === 2) return locationChoice !== "";
-    if (step === 3) return accountStatus !== "";
-    if (step === 4) return eligibilityPassed;
-    if (step === 5) {
+    if (step === 1) return personalValid;
+    if (step === 2) return userRole !== "";
+    if (step === 3) return locationChoice !== "";
+    if (step === 4) return accountStatus !== "";
+    if (step === 5) return eligibilityAnswered && blueIc === "Yes";
+    if (step === 6) {
       if (userRole === "GrabCar") {
         if (!psv || !carAvailable) return false;
-        if (carAvailable === "Yes" && (!carModel.trim() || !carYear.trim())) return false;
+        if (carAvailable === "Yes" && (!carModel.trim() || !carYearValid)) return false;
         return true;
       }
-      return hasMotor === "Yes";
+      return hasMotor !== "";
     }
     return true;
   })();
 
-  const validateFinal = (): string | null => {
-    if (!isValidFullName(fullName)) return FULL_NAME_ERROR_EN;
-    if (!isValidMalaysiaIC(icNumber)) return IC_ERROR_EN;
-    if (!isValidGmail(email)) return GMAIL_ERROR_EN;
-    if (!isValidMalaysiaPhone(phone)) return MALAYSIA_PHONE_ERROR_EN;
-    if (!stateVal) return "State is required.";
-    return null;
-  };
-
   const submit = async () => {
-    const err = validateFinal();
-    if (err) {
-      toast({ title: "Please check the form", description: err, variant: "destructive" });
+    if (!personalValid) {
+      toast({ title: "Please complete your personal information.", variant: "destructive" });
+      setStep(1);
       return;
     }
     if (!captchaToken) {
@@ -219,7 +204,6 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
     }
     setSubmitting(true);
 
-    // Verify reCAPTCHA via edge function
     const { data: capData, error: capErr } = await supabase.functions.invoke(
       "verify-recaptcha",
       { body: { token: captchaToken } },
@@ -230,6 +214,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
       setSubmitting(false);
       return;
     }
+
+    const eligibilityPassed = blueIc === "Yes" && licenseOk && criminal === "clean";
 
     const payload: Record<string, unknown> = {
       full_name: normalizeName(fullName).trim(),
@@ -283,521 +269,716 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
     navigate(walkIn ? "/registration-success?walk_in=1" : "/registration-success");
   };
 
-  // Step 1 selection auto-advance
   const selectRole = (r: UserRole) => {
     setUserRole(r);
-    // reset downstream choices that depend on role
     setLocationChoice("");
     setAccountStatus("");
     setLicenseType("");
-    setTimeout(() => advance(2), 150);
   };
 
-  const selectLocation = (loc: LocationChoice) => {
-    setLocationChoice(loc);
-    setTimeout(() => advance(3), 150);
-  };
-
-  const selectAccountStatus = (s: AccountStatus) => {
-    setAccountStatus(s);
-    setTimeout(() => advance(4), 150);
-  };
+  const summaryText = (() => {
+    if (!userRole) return "";
+    if (!locationChoice) return userRole;
+    return `${userRole} : ${locationChoice}`;
+  })();
 
   return (
-    <div className="min-h-screen relative">
-      <div className="absolute inset-0 gradient-hero pointer-events-none" />
-      <div className="absolute inset-0 bg-grid opacity-[0.05] pointer-events-none" />
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[400px] rounded-full bg-brand/15 blur-[140px] pointer-events-none" />
+    <div className="min-h-screen relative bg-[#050a08] text-white overflow-hidden">
+      {/* Ambient dark green backdrop */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,hsl(var(--brand)/0.18),transparent_55%),radial-gradient(ellipse_at_bottom,hsl(var(--brand)/0.10),transparent_60%)] pointer-events-none" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#02110c_0%,#040806_100%)] pointer-events-none -z-10" />
+      <div className="absolute -top-40 left-1/2 -translate-x-1/2 w-[700px] h-[420px] rounded-full bg-brand/20 blur-[160px] pointer-events-none" />
 
-      <header className="relative border-b border-border/60 glass">
-        <div className="container h-16 flex items-center justify-between">
-          <Logo />
-          <Button asChild variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
-            <Link to="/">Cancel</Link>
-          </Button>
+      {/* Header */}
+      <header className="relative">
+        <div className="container max-w-6xl flex items-center justify-between pt-6 pb-4">
+          <Link to="/" className="flex items-center gap-3 group" aria-label="Go to homepage">
+            <Logo />
+          </Link>
+          <div className="text-right">
+            <div className="text-xs uppercase tracking-[0.3em] text-white/40">Registration</div>
+            <div className="font-display font-bold text-lg md:text-2xl tracking-wide text-white">
+              STEP <span className="text-brand">{step}</span> OF {total}
+            </div>
+          </div>
         </div>
-      </header>
 
-      <div className="container max-w-3xl py-10 relative">
         {walkIn && (
-          <div className="mb-5 flex items-center gap-2 animate-fade-in">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/10 text-brand text-xs font-semibold border border-brand/30">
+          <div className="container max-w-6xl pb-2">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand/15 text-brand text-xs font-semibold border border-brand/40">
               <Footprints className="w-3.5 h-3.5" /> Walk-in Registration
             </span>
-            <span className="text-xs text-muted-foreground">In-person submission at Grab Hub Puchong</span>
           </div>
         )}
-        {/* Progress */}
-        <div className="mb-8 animate-fade-in">
-          <div className="flex items-center justify-between mb-3 text-sm">
-            <span className="font-display font-semibold text-foreground">Step {step} of {total}</span>
-            <span className="text-brand font-medium">{stepTitles[step - 1]}</span>
-          </div>
-          <div className="h-2 rounded-full bg-foreground/5 overflow-hidden border border-border/40">
-            <div
-              className="h-full gradient-brand-glow transition-all duration-500 shadow-[0_0_12px_hsl(var(--brand)/0.7)]"
-              style={{ width: `${(step / total) * 100}%` }}
-            />
-          </div>
-          <div className="hidden md:flex justify-between mt-4 gap-2">
-            {stepTitles.map((t, i) => {
+      </header>
+
+      {/* Progress tracker */}
+      <div className="relative container max-w-5xl pt-6">
+        <div className="relative">
+          {/* connector line */}
+          <div className="absolute top-6 left-0 right-0 h-[2px] bg-white/10" />
+          <div
+            className="absolute top-6 left-0 h-[2px] bg-gradient-to-r from-brand to-brand-glow shadow-[0_0_10px_hsl(var(--brand)/0.8)] transition-all duration-500"
+            style={{ width: `${((step - 1) / (total - 1)) * 100}%` }}
+          />
+          <ol className="relative grid grid-cols-6 gap-1">
+            {STEPS.map((s, i) => {
               const n = i + 1;
-              const isActive = n === step;
-              const isCompleted = n < step || (n <= maxStepReached && n !== step);
-              const clickable = n <= maxStepReached;
+              const completed = n < step;
+              const active = n === step;
               return (
-                <button
-                  key={t}
-                  type="button"
-                  disabled={!clickable}
-                  onClick={() => goTo(n)}
-                  className={`text-[11px] text-left transition-colors uppercase tracking-wider font-semibold ${
-                    isActive
-                      ? "text-brand"
-                      : isCompleted
-                      ? "text-muted-foreground hover:text-brand"
-                      : "text-muted-foreground/40 cursor-not-allowed"
-                  }`}
-                >
-                  {String(n).padStart(2, "0")} · {t}
-                </button>
+                <li key={s.short} className="flex flex-col items-center">
+                  <motion.div
+                    initial={false}
+                    animate={{ scale: active ? 1.08 : 1 }}
+                    transition={{ type: "spring", stiffness: 260, damping: 20 }}
+                    className={`w-12 h-12 rounded-full flex items-center justify-center border-2 backdrop-blur-sm transition-colors ${
+                      completed
+                        ? "bg-brand border-brand text-black shadow-[0_0_18px_hsl(var(--brand)/0.6)]"
+                        : active
+                        ? "bg-brand/15 border-brand text-brand shadow-[0_0_18px_hsl(var(--brand)/0.45)]"
+                        : "bg-white/[0.03] border-white/15 text-white/30"
+                    }`}
+                  >
+                    <Check className="w-5 h-5" strokeWidth={3} />
+                  </motion.div>
+                  <div className={`mt-2 text-[10px] md:text-xs text-center uppercase tracking-wider leading-tight ${
+                    active ? "text-white font-semibold" : completed ? "text-white/70" : "text-white/35"
+                  }`}>
+                    {s.long}
+                  </div>
+                </li>
               );
             })}
-          </div>
+          </ol>
         </div>
+      </div>
 
-        <Card className="glass-strong p-8 border-border/40 shadow-elev animate-slide-up">
-          {/* STEP 1 */}
-          {step === 1 && (
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Step 1: Choose Registration Type</h2>
-              <p className="text-sm text-muted-foreground mt-1">Select what you want to register for.</p>
-              <div className="grid sm:grid-cols-2 gap-4 mt-6">
-                {[
-                  {
-                    v: "GrabCar" as const, icon: Car, t: "GrabCar Driver",
-                    d: "Earn income by driving passengers using your own or someone else's car.",
-                  },
-                  {
-                    v: "GrabFood" as const, icon: Bike, t: "GrabFood Rider",
-                    d: "Earn income by delivering food. Only Klang Valley is supported in this hub.",
-                  },
-                ].map((o) => (
-                  <button
-                    key={o.v}
-                    type="button"
-                    onClick={() => selectRole(o.v)}
-                    className={`p-6 rounded-2xl border-2 text-left transition-all ${
-                      userRole === o.v
-                        ? "border-brand bg-brand/5"
-                        : "border-border hover:border-brand/40"
-                    }`}
-                  >
-                    <o.icon className={`w-8 h-8 ${userRole === o.v ? "text-brand" : "text-muted-foreground/60"}`} />
-                    <div className="font-semibold text-foreground mt-3">{o.t}</div>
-                    <div className="text-xs text-muted-foreground mt-2 leading-relaxed">{o.d}</div>
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 2 */}
-          {step === 2 && (
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Step 2: Operating Location</h2>
-              <p className="text-sm text-muted-foreground mt-1">Where will you be operating?</p>
-              <div className="mt-6 grid gap-3">
-                {([
-                  { v: "Klang Valley", helper: "" },
-                  {
-                    v: "Outside Klang Valley",
-                    helper:
-                      "Apply at Grab Hub Puchong for Klang Valley only. Complete 30 trips in KL/Selangor first before operating outside Klang Valley.",
-                  },
-                  {
-                    v: "Sabah & Sarawak",
-                    helper: "Please Register at hub at Sabah & Sarawak",
-                  },
-                ] as const).map((o) => {
-                  const disabled = userRole === "GrabFood" && o.v !== "Klang Valley";
-                  const selected = locationChoice === o.v;
-                  return (
-                    <button
-                      key={o.v}
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => !disabled && selectLocation(o.v)}
-                      className={`text-left p-4 rounded-xl border-2 transition-all ${
-                        disabled
-                          ? "opacity-60 cursor-not-allowed border-border bg-muted/40"
-                          : selected
-                          ? "border-brand bg-brand/5"
-                          : "border-border hover:border-brand/40"
-                      }`}
-                    >
-                      <div className="flex items-center gap-3">
-                        <MapPin className={`w-4 h-4 ${selected ? "text-brand" : "text-muted-foreground"}`} />
-                        <span className="font-medium text-foreground">{o.v}</span>
-                      </div>
-                      {disabled && o.helper && (
-                        <div className="text-[12px] text-muted-foreground mt-2 flex items-start gap-1.5">
-                          <AlertCircle className="w-3.5 h-3.5 mt-0.5 shrink-0 text-amber-600" />
-                          <span>{o.helper}</span>
-                        </div>
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3 */}
-          {step === 3 && (
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Step 3: Account Status</h2>
-              <p className="text-sm text-muted-foreground mt-1">Are you a new applicant or reactivating?</p>
-              <div className="grid sm:grid-cols-2 gap-4 mt-6">
-                <button
-                  type="button"
-                  onClick={() => selectAccountStatus("new")}
-                  className={`p-6 rounded-2xl border-2 text-left transition-all ${
-                    accountStatus === "new" ? "border-brand bg-brand/5" : "border-border hover:border-brand/40"
-                  }`}
-                >
-                  <UserPlus className={`w-7 h-7 ${accountStatus === "new" ? "text-brand" : "text-muted-foreground/60"}`} />
-                  <div className="font-semibold text-foreground mt-3">New Account</div>
-                  <div className="text-xs text-muted-foreground mt-1">Brand new application</div>
-                </button>
-
-                {userRole === "GrabCar" ? (
-                  <button
-                    type="button"
-                    onClick={() => selectAccountStatus("reactivation")}
-                    className={`p-6 rounded-2xl border-2 text-left transition-all ${
-                      accountStatus === "reactivation"
-                        ? "border-brand bg-brand/5"
-                        : "border-border hover:border-brand/40"
-                    }`}
-                  >
-                    <RefreshCw className={`w-7 h-7 ${accountStatus === "reactivation" ? "text-brand" : "text-muted-foreground/60"}`} />
-                    <div className="font-semibold text-foreground mt-3">Reactivation</div>
-                    <div className="text-xs text-muted-foreground mt-1">Restore existing account</div>
-                  </button>
-                ) : (
-                  <div className="p-6 rounded-2xl border-2 border-border bg-muted/40 opacity-80">
-                    <AlertCircle className="w-7 h-7 text-amber-600" />
-                    <div className="font-semibold text-foreground mt-3">Reactivation Not Supported</div>
-                    <div className="text-xs text-muted-foreground mt-1 leading-relaxed">
-                      GrabFood reactivation is not supported here. Please use the Grab Driver app or visit Grab HQ.
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4 */}
-          {step === 4 && (
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Step 4: Eligibility Check</h2>
-              <p className="text-sm text-muted-foreground mt-1">Please answer the following.</p>
-
-              <div className="mt-6 space-y-6">
-                <div>
-                  <Label>Are you a Malaysian citizen with a Blue IC?</Label>
-                  <RadioGroup
-                    className="flex gap-4 mt-2"
-                    value={blueIc}
-                    onValueChange={(v) => setBlueIc(v as "Yes" | "No")}
-                  >
-                    {["Yes", "No"].map((o) => (
-                      <label key={o} className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value={o} /> {o}
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-
-                <div>
-                  <Label>Driving License</Label>
-                  <RadioGroup
-                    className="grid gap-2 mt-2"
-                    value={licenseType}
-                    onValueChange={setLicenseType}
-                  >
-                    {(userRole === "GrabCar" ? GRABCAR_LICENSES : GRABFOOD_LICENSES).map((o) => (
-                      <label
-                        key={o.v}
-                        className={`flex items-center gap-2 p-3 rounded-lg border cursor-pointer ${
-                          licenseType === o.v ? "border-brand bg-brand/5" : "border-border"
-                        }`}
-                      >
-                        <RadioGroupItem value={o.v} /> {o.label}
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-
-                <div>
-                  <Label>Do you have any criminal record or issues?</Label>
-                  <RadioGroup
-                    className="flex flex-col gap-2 mt-2"
-                    value={criminal}
-                    onValueChange={(v) => setCriminal(v as "clean" | "has_record")}
-                  >
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <RadioGroupItem value="clean" /> No, I am clean
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <RadioGroupItem value="has_record" /> Yes, I have a record
-                    </label>
-                  </RadioGroup>
-                </div>
-
-                {eligibilityFailed && (
-                  <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/5 flex items-start gap-3">
-                    <XCircle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
-                    <div className="text-sm text-destructive">
-                      Sorry, you do not meet the eligibility requirements for Grab registration.
-                    </div>
-                  </div>
-                )}
-
-                {eligibilityPassed && (
-                  <div className="p-4 rounded-xl border border-brand/30 bg-brand/5 flex items-start gap-3">
-                    <ShieldCheck className="w-5 h-5 text-brand mt-0.5 shrink-0" />
-                    <div className="text-sm text-foreground/80">You meet the eligibility requirements. You may continue.</div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 5 — GrabCar */}
-          {step === 5 && userRole === "GrabCar" && (
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Step 5: PSV License & Vehicle Information</h2>
-              <div className="mt-6 space-y-6">
-                <div>
-                  <Label>Do you have a PSV (Public Service Vehicle) License?</Label>
-                  <RadioGroup
-                    className="flex gap-4 mt-2"
-                    value={psv}
-                    onValueChange={(v) => setPsv(v as "have_psv" | "no_psv")}
-                  >
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <RadioGroupItem value="have_psv" /> Yes
-                    </label>
-                    <label className="flex items-center gap-2 cursor-pointer">
-                      <RadioGroupItem value="no_psv" /> No
-                    </label>
-                  </RadioGroup>
-                </div>
-
-                <div>
-                  <Label>Do you have a car available for GrabCar?</Label>
-                  <RadioGroup
-                    className="flex gap-4 mt-2"
-                    value={carAvailable}
-                    onValueChange={(v) => setCarAvailable(v as "Yes" | "No")}
-                  >
-                    {["Yes", "No"].map((o) => (
-                      <label key={o} className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value={o} /> {o}
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-
-                {carAvailable === "Yes" && (
-                  <div className="grid sm:grid-cols-2 gap-4">
-                    <div>
-                      <Label>Car Model</Label>
-                      <Input className="mt-1.5" value={carModel} onChange={(e) => setCarModel(e.target.value)} />
-                    </div>
-                    <div>
-                      <Label>Year of Manufacture / Purchase</Label>
-                      <Input
-                        className="mt-1.5"
-                        inputMode="numeric"
-                        value={carYear}
-                        onChange={(e) => setCarYear(e.target.value)}
-                      />
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 5 — GrabFood */}
-          {step === 5 && userRole === "GrabFood" && (
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Step 5: Vehicle Information</h2>
-              <div className="mt-6 space-y-6">
-                <div>
-                  <Label>Do you have a motorcycle?</Label>
-                  <RadioGroup
-                    className="flex gap-4 mt-2"
-                    value={hasMotor}
-                    onValueChange={(v) => setHasMotor(v as "Yes" | "No")}
-                  >
-                    {["Yes", "No"].map((o) => (
-                      <label key={o} className="flex items-center gap-2 cursor-pointer">
-                        <RadioGroupItem value={o} /> {o}
-                      </label>
-                    ))}
-                  </RadioGroup>
-                </div>
-
-                {hasMotor === "Yes" && (
-                  <div>
-                    <Label>Motorcycle details (model, cc, year) — optional</Label>
-                    <Input className="mt-1.5" value={motorDetails} onChange={(e) => setMotorDetails(e.target.value)} />
-                  </div>
-                )}
-
-                {hasMotor === "No" && (
-                  <div className="p-4 rounded-xl border border-destructive/30 bg-destructive/5 flex items-start gap-3">
-                    <XCircle className="w-5 h-5 text-destructive mt-0.5 shrink-0" />
-                    <div className="text-sm text-destructive">
-                      You need to have a motorcycle to apply as a GrabFood Rider.
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 6 */}
-          {step === 6 && (
-            <div>
-              <h2 className="text-2xl font-bold text-foreground">Step 6: Personal Information</h2>
-              <p className="text-sm text-muted-foreground mt-1">We'll contact you using these details.</p>
-              <div className="mt-6 grid sm:grid-cols-2 gap-4">
-                <div className="sm:col-span-2">
-                  <Label>Full Name</Label>
-                  <Input
-                    className="mt-1.5 uppercase"
-                    value={fullName}
-                    onChange={(e) => setFullName(normalizeName(e.target.value))}
-                    placeholder="AS PER IC"
-                    maxLength={100}
+      {/* Main card */}
+      <main className="container max-w-5xl py-8 md:py-10 relative">
+        <motion.div
+          layout
+          className="rounded-3xl bg-white text-slate-900 border-2 border-brand/70 shadow-[0_0_60px_-15px_hsl(var(--brand)/0.5)] overflow-hidden"
+        >
+          <div className="p-6 md:p-10 min-h-[460px]">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={step}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+              >
+                {step === 1 && (
+                  <Step1Personal
+                    fullName={fullName} setFullName={setFullName}
+                    icNumber={icNumber} setIcNumber={setIcNumber}
+                    phone={phone} setPhone={setPhone}
+                    email={email} setEmail={setEmail}
+                    stateVal={stateVal} setStateVal={setStateVal}
                   />
-                  <p className={`text-xs mt-1 ${fullName && !isValidFullName(fullName) ? "text-destructive" : "text-muted-foreground"}`}>
-                    {fullName && !isValidFullName(fullName) ? FULL_NAME_ERROR_EN : "Letters, spaces, @ ' . / - only. 3–100 chars."}
-                  </p>
-                </div>
-                <div>
-                  <Label>IC Number (12 digits, no dash)</Label>
-                  <Input
-                    className="mt-1.5"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    maxLength={12}
-                    value={icNumber}
-                    onChange={(e) => setIcNumber(normalizeIC(e.target.value))}
-                    placeholder="e.g. 900101145678"
-                  />
-                  <p className={`text-xs mt-1 ${icNumber && !isValidMalaysiaIC(icNumber) ? "text-destructive" : "text-muted-foreground"}`}>
-                    {icNumber && !isValidMalaysiaIC(icNumber) ? IC_ERROR_EN : "12 digits, format YYMMDD-XX-XXXX without dash."}
-                  </p>
-                </div>
-                <div>
-                  <Label>State</Label>
-                  <Select value={stateVal} onValueChange={setStateVal}>
-                    <SelectTrigger className="mt-1.5">
-                      <SelectValue placeholder="Select state" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {MALAYSIAN_STATES.map((s) => (
-                        <SelectItem key={s} value={s}>{s}</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div>
-                  <Label>Email Address (Gmail only)</Label>
-                  <Input
-                    type="email"
-                    className="mt-1.5"
-                    value={email}
-                    onChange={(e) => setEmail(normalizeEmail(e.target.value))}
-                    placeholder="name@gmail.com"
-                    maxLength={255}
-                  />
-                  <p className={`text-xs mt-1 ${email && !isValidGmail(email) ? "text-destructive" : "text-muted-foreground"}`}>
-                    {email && !isValidGmail(email) ? GMAIL_ERROR_EN : "Must end with @gmail.com"}
-                  </p>
-                </div>
-                <div>
-                  <Label>Mobile Number</Label>
-                  <Input
-                    className="mt-1.5"
-                    inputMode="numeric"
-                    pattern="[0-9]*"
-                    value={phone}
-                    onChange={(e) => setPhone(sanitizeMalaysiaPhoneInput(e.target.value))}
-                    onPaste={(e) => {
-                      e.preventDefault();
-                      const text = e.clipboardData.getData("text");
-                      setPhone(sanitizeMalaysiaPhoneInput(text));
-                    }}
-                    placeholder={MALAYSIA_PHONE_PLACEHOLDER}
-                    maxLength={13}
-                  />
-                  <p
-                    className={`text-xs mt-1 ${
-                      phone && !isValidMalaysiaPhone(phone)
-                        ? "text-destructive"
-                        : "text-muted-foreground"
-                    }`}
-                  >
-                    {phone && !isValidMalaysiaPhone(phone)
-                      ? MALAYSIA_PHONE_ERROR_EN
-                      : MALAYSIA_PHONE_HELPER_EN}
-                  </p>
-                </div>
-              </div>
-              <div className="mt-6">
-                <Label className="block mb-2">Verification</Label>
-                <div ref={captchaRef} />
-                <p className="text-xs text-muted-foreground mt-2">
-                  Please complete the reCAPTCHA to submit your registration.
-                </p>
-              </div>
-            </div>
-          )}
+                )}
 
-          {/* Nav buttons */}
-          <div className="flex justify-between mt-8 pt-6 border-t border-border">
-            <Button variant="outline" onClick={back} disabled={step === 1}>
-              <ChevronLeft className="w-4 h-4 mr-1" /> Back
+                {step === 2 && (
+                  <Step2Role userRole={userRole} selectRole={selectRole} />
+                )}
+
+                {step === 3 && (
+                  <Step3Location
+                    userRole={userRole}
+                    locationChoice={locationChoice}
+                    setLocationChoice={setLocationChoice}
+                  />
+                )}
+
+                {step === 4 && (
+                  <Step4Account
+                    userRole={userRole}
+                    accountStatus={accountStatus}
+                    setAccountStatus={setAccountStatus}
+                  />
+                )}
+
+                {step === 5 && (
+                  <Step5Eligibility
+                    userRole={userRole}
+                    blueIc={blueIc} setBlueIc={setBlueIc}
+                    licenseType={licenseType} setLicenseType={setLicenseType}
+                    criminal={criminal} setCriminal={setCriminal}
+                    showWarning={eligibilityHasWarning}
+                  />
+                )}
+
+                {step === 6 && (
+                  <Step6Vehicle
+                    userRole={userRole}
+                    psv={psv} setPsv={setPsv}
+                    carAvailable={carAvailable} setCarAvailable={setCarAvailable}
+                    carModel={carModel} setCarModel={setCarModel}
+                    carYear={carYear} setCarYear={setCarYear}
+                    carYearValid={carYearValid}
+                    hasMotor={hasMotor} setHasMotor={setHasMotor}
+                    motorDetails={motorDetails} setMotorDetails={setMotorDetails}
+                    captchaRef={captchaRef}
+                  />
+                )}
+              </motion.div>
+            </AnimatePresence>
+          </div>
+
+          {/* Bottom action bar */}
+          <div className="border-t-2 border-brand/60" />
+          <div className="px-6 md:px-10 py-5 bg-white flex items-center justify-between gap-3">
+            <Button
+              type="button"
+              onClick={back}
+              disabled={step === 1}
+              className="h-12 px-6 rounded-full bg-black text-white hover:bg-slate-800 disabled:opacity-40"
+            >
+              <ChevronLeft className="w-4 h-4 mr-1" /> BACK
             </Button>
+
+            <div className="hidden sm:block text-sm font-semibold">
+              {summaryText ? (
+                <span>
+                  <span className="text-brand">{summaryText.split(" : ")[0]}</span>
+                  {summaryText.includes(" : ") && (
+                    <span className="text-slate-500"> : {summaryText.split(" : ")[1]}</span>
+                  )}
+                </span>
+              ) : (
+                <span className="text-slate-400">Complete each step</span>
+              )}
+            </div>
+
             {step < total ? (
               <Button
+                type="button"
                 onClick={() => canNext && advance(step + 1)}
                 disabled={!canNext}
-                className="gradient-brand"
+                className="h-12 px-6 rounded-full bg-brand text-black hover:bg-brand-glow disabled:opacity-40 font-semibold shadow-[0_0_18px_hsl(var(--brand)/0.4)]"
               >
-                Next <ChevronRight className="w-4 h-4 ml-1" />
+                CONTINUE <ChevronRight className="w-4 h-4 ml-1" />
               </Button>
             ) : (
-              <Button onClick={submit} disabled={submitting || !captchaToken} className="gradient-brand">
+              <Button
+                type="button"
+                onClick={submit}
+                disabled={submitting || !canNext || !captchaToken}
+                className="h-12 px-6 rounded-full bg-brand text-black hover:bg-brand-glow disabled:opacity-40 font-semibold shadow-[0_0_18px_hsl(var(--brand)/0.4)]"
+              >
                 {submitting ? (
                   <><Loader2 className="w-4 h-4 mr-1 animate-spin" /> Submitting…</>
                 ) : (
-                  <><Check className="w-4 h-4 mr-1" /> Submit Registration</>
+                  <>SUBMIT APPLICATION <Check className="w-4 h-4 ml-1" /></>
                 )}
               </Button>
             )}
           </div>
-        </Card>
-      </div>
+        </motion.div>
+      </main>
     </div>
   );
 };
 
 export default Register;
+
+/* ---------------- Step components ---------------- */
+
+const SectionHeading = ({ title, subtitle }: { title: string; subtitle: string }) => (
+  <div>
+    <h2 className="text-xl md:text-2xl font-bold text-slate-900 tracking-tight">{title}</h2>
+    <p className="text-sm md:text-[15px] text-slate-600 mt-1">{subtitle}</p>
+  </div>
+);
+
+const FieldLabel = ({ children }: { children: React.ReactNode }) => (
+  <Label className="text-[13px] font-bold text-slate-900 uppercase tracking-wide">{children}</Label>
+);
+
+const inputCls =
+  "mt-2 h-12 rounded-xl bg-slate-100/70 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-brand focus-visible:ring-2 focus-visible:border-brand";
+
+function Step1Personal(props: {
+  fullName: string; setFullName: (v: string) => void;
+  icNumber: string; setIcNumber: (v: string) => void;
+  phone: string; setPhone: (v: string) => void;
+  email: string; setEmail: (v: string) => void;
+  stateVal: string; setStateVal: (v: string) => void;
+}) {
+  const { fullName, setFullName, icNumber, setIcNumber, phone, setPhone, email, setEmail, stateVal, setStateVal } = props;
+  return (
+    <div className="space-y-6">
+      <SectionHeading
+        title="STEP 1: PERSONAL INFORMATION"
+        subtitle="Please provide your personal details. All fields are required."
+      />
+
+      <div>
+        <FieldLabel>Full Name (as per IC)</FieldLabel>
+        <Input
+          className={`${inputCls} uppercase`}
+          placeholder="Full Name (as per IC)"
+          value={fullName}
+          onChange={(e) => setFullName(normalizeName(e.target.value))}
+          maxLength={100}
+        />
+        <p className={`text-xs mt-1.5 ${fullName && !isValidFullName(fullName) ? "text-red-600" : "text-slate-500"}`}>
+          {fullName && !isValidFullName(fullName) ? FULL_NAME_ERROR_EN : "Name will be automatically converted to uppercase"}
+        </p>
+      </div>
+
+      <div className="grid md:grid-cols-2 gap-5">
+        <div>
+          <FieldLabel>IC Number (MyKad)</FieldLabel>
+          <Input
+            className={inputCls}
+            inputMode="numeric"
+            pattern="[0-9]*"
+            maxLength={12}
+            placeholder="12-digit IC Number (e.g. 010206080894)"
+            value={icNumber}
+            onChange={(e) => setIcNumber(normalizeIC(e.target.value))}
+          />
+          <div className="flex justify-between text-xs mt-1.5">
+            <span className={icNumber && !isValidMalaysiaIC(icNumber) ? "text-red-600" : "text-slate-500"}>
+              {icNumber && !isValidMalaysiaIC(icNumber) ? IC_ERROR_EN : "Numbers only, no dashes"}
+            </span>
+            <span className="text-slate-400">{icNumber.length}/12</span>
+          </div>
+        </div>
+
+        <div>
+          <FieldLabel>Phone Number</FieldLabel>
+          <Input
+            className={inputCls}
+            inputMode="numeric"
+            pattern="[0-9]*"
+            placeholder={`(e.g. ${MALAYSIA_PHONE_PLACEHOLDER})`}
+            value={phone}
+            onChange={(e) => setPhone(sanitizeMalaysiaPhoneInput(e.target.value))}
+            onPaste={(e) => {
+              e.preventDefault();
+              setPhone(sanitizeMalaysiaPhoneInput(e.clipboardData.getData("text")));
+            }}
+            maxLength={13}
+          />
+          <p className={`text-xs mt-1.5 ${phone && !isValidMalaysiaPhone(phone) ? "text-red-600" : "text-slate-500"}`}>
+            {phone && !isValidMalaysiaPhone(phone) ? MALAYSIA_PHONE_ERROR_EN : MALAYSIA_PHONE_HELPER_EN}
+          </p>
+        </div>
+
+        <div>
+          <FieldLabel>Gmail Address</FieldLabel>
+          <Input
+            type="email"
+            className={inputCls}
+            placeholder="yourname@gmail.com"
+            value={email}
+            onChange={(e) => setEmail(normalizeEmail(e.target.value))}
+            maxLength={255}
+          />
+          <p className={`text-xs mt-1.5 ${email && !isValidGmail(email) ? "text-red-600" : "text-slate-500"}`}>
+            {email && !isValidGmail(email) ? GMAIL_ERROR_EN : "Must be a Gmail address (@gmail.com)"}
+          </p>
+        </div>
+
+        <div>
+          <FieldLabel>Home State</FieldLabel>
+          <Select value={stateVal} onValueChange={setStateVal}>
+            <SelectTrigger className={inputCls}>
+              <SelectValue placeholder="— SELECT STATE —" />
+            </SelectTrigger>
+            <SelectContent>
+              {MALAYSIAN_STATES.map((s) => (
+                <SelectItem key={s} value={s}>{s}</SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function Step2Role({ userRole, selectRole }: { userRole: UserRole; selectRole: (r: UserRole) => void }) {
+  const options = [
+    {
+      v: "GrabCar" as const, icon: Car, t: "GRABCAR DRIVER",
+      d: "Earn income by driving passengers using your own or someone else's car.",
+    },
+    {
+      v: "GrabFood" as const, icon: Bike, t: "GRABFOOD RIDER",
+      d: "Earn income by delivering food. Only Klang Valley is supported in this hub.",
+    },
+  ];
+  return (
+    <div className="space-y-6">
+      <SectionHeading title="STEP 2: CHOOSE YOUR SERVICE" subtitle="Select the Grab service you want to register for" />
+      <div className="grid md:grid-cols-2 gap-5">
+        {options.map((o) => {
+          const selected = userRole === o.v;
+          return (
+            <motion.button
+              key={o.v}
+              type="button"
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={() => selectRole(o.v)}
+              className={`relative text-left p-7 rounded-2xl bg-[#0e1f17] text-white min-h-[260px] flex flex-col transition-all ring-2 ${
+                selected
+                  ? "ring-brand shadow-[0_0_0_4px_hsl(var(--brand)/0.25),0_0_40px_hsl(var(--brand)/0.45)]"
+                  : "ring-brand/30 hover:ring-brand/70"
+              }`}
+            >
+              <o.icon className="w-12 h-12 text-brand" strokeWidth={1.6} />
+              <div className="mt-auto pt-8">
+                <div className="font-display font-extrabold text-3xl leading-tight whitespace-pre-line">
+                  {o.t.replace(" ", "\n")}
+                </div>
+                <p className="text-sm text-white/80 mt-3 leading-relaxed">{o.d}</p>
+              </div>
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Step3Location(props: {
+  userRole: UserRole;
+  locationChoice: LocationChoice;
+  setLocationChoice: (l: LocationChoice) => void;
+}) {
+  const { userRole, locationChoice, setLocationChoice } = props;
+  const options: { v: LocationChoice; helper?: string; danger?: boolean }[] = [
+    { v: "Klang Valley" },
+    {
+      v: "Outside Klang Valley",
+      helper: "Apply at Grab Hub Puchong for Klang Valley only. Complete 30 trips in KL/Selangor first before operating outside Klang Valley",
+    },
+    { v: "Sabah & Sarawak", helper: "Please register at hub Sabah & Sarawak", danger: true },
+  ];
+  return (
+    <div className="space-y-6">
+      <SectionHeading title="STEP 3: SELECT YOUR LOCATION" subtitle="Choose the area where you will be operating." />
+      <div className="grid md:grid-cols-3 gap-5">
+        {options.map((o) => {
+          const disabled = userRole === "GrabFood" && o.v !== "Klang Valley";
+          const selected = locationChoice === o.v;
+          return (
+            <motion.button
+              key={o.v}
+              type="button"
+              whileHover={!disabled ? { y: -3 } : undefined}
+              whileTap={!disabled ? { scale: 0.98 } : undefined}
+              disabled={disabled}
+              onClick={() => !disabled && setLocationChoice(o.v)}
+              className={`text-center p-6 rounded-2xl min-h-[220px] flex flex-col items-center justify-center transition-all ring-2 ${
+                disabled
+                  ? "bg-slate-200 text-slate-500 ring-slate-300 cursor-not-allowed"
+                  : selected
+                  ? "bg-[#0e1f17] text-white ring-brand shadow-[0_0_0_4px_hsl(var(--brand)/0.25),0_0_30px_hsl(var(--brand)/0.4)]"
+                  : "bg-[#0e1f17] text-white ring-brand/50 hover:ring-brand"
+              }`}
+            >
+              {disabled ? (
+                o.danger ? <Ban className="w-12 h-12 text-red-500" strokeWidth={2} /> : <Info className="w-12 h-12 text-red-500" strokeWidth={2} />
+              ) : (
+                <MapPin className="w-12 h-12 text-brand" strokeWidth={2} />
+              )}
+              <div className="font-display font-extrabold text-xl md:text-2xl mt-4 uppercase leading-tight">
+                {o.v}
+              </div>
+              {disabled && o.helper && (
+                <p className="text-xs text-slate-600 mt-3 leading-snug max-w-[200px]">{o.helper}</p>
+              )}
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function Step4Account(props: {
+  userRole: UserRole;
+  accountStatus: AccountStatus;
+  setAccountStatus: (s: AccountStatus) => void;
+}) {
+  const { userRole, accountStatus, setAccountStatus } = props;
+  const grabFoodDisabled = userRole === "GrabFood";
+  return (
+    <div className="space-y-6">
+      <SectionHeading title="STEP 4: ACCOUNT STATUS" subtitle="Tell us about your current Grab account status." />
+
+      <div className="space-y-4">
+        <motion.button
+          type="button"
+          whileHover={{ y: -2 }}
+          whileTap={{ scale: 0.99 }}
+          onClick={() => setAccountStatus("new")}
+          className={`w-full text-left flex items-center gap-5 p-6 rounded-2xl bg-[#0e1f17] text-white transition-all ring-2 ${
+            accountStatus === "new"
+              ? "ring-brand shadow-[0_0_0_4px_hsl(var(--brand)/0.25),0_0_30px_hsl(var(--brand)/0.4)]"
+              : "ring-brand/40 hover:ring-brand/80"
+          }`}
+        >
+          <UserPlus className="w-12 h-12 text-brand shrink-0" strokeWidth={1.8} />
+          <div className="flex-1">
+            <div className="font-display font-extrabold text-2xl">NEW REGISTRATION</div>
+            <p className="text-sm text-white/80 mt-1">I am registering with Grab for the first time.</p>
+          </div>
+          <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+            accountStatus === "new" ? "border-brand bg-brand text-black" : "border-white/30"
+          }`}>
+            {accountStatus === "new" && <Check className="w-4 h-4" strokeWidth={3} />}
+          </div>
+        </motion.button>
+
+        {grabFoodDisabled ? (
+          <div className="w-full text-left flex items-center gap-5 p-6 rounded-2xl bg-slate-300 text-slate-600 ring-2 ring-slate-300 cursor-not-allowed">
+            <Ban className="w-12 h-12 text-red-500 shrink-0" strokeWidth={2} />
+            <div className="flex-1">
+              <div className="font-display font-extrabold text-2xl">REACTIVATION NOT SUPPORTED</div>
+              <p className="text-sm mt-1">Reactivation not supported here. Please use the Grab Driver App or visit Grab HQ.</p>
+            </div>
+          </div>
+        ) : (
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.99 }}
+            onClick={() => setAccountStatus("reactivation")}
+            className={`w-full text-left flex items-center gap-5 p-6 rounded-2xl bg-[#0e1f17] text-white transition-all ring-2 ${
+              accountStatus === "reactivation"
+                ? "ring-brand shadow-[0_0_0_4px_hsl(var(--brand)/0.25),0_0_30px_hsl(var(--brand)/0.4)]"
+                : "ring-brand/40 hover:ring-brand/80"
+            }`}
+          >
+            <RefreshCw className="w-12 h-12 text-brand shrink-0" strokeWidth={1.8} />
+            <div className="flex-1">
+              <div className="font-display font-extrabold text-2xl">REACTIVATION</div>
+              <p className="text-sm text-white/80 mt-1">I had a Grab account before and want to reactivate it.</p>
+            </div>
+            <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+              accountStatus === "reactivation" ? "border-brand bg-brand text-black" : "border-white/30"
+            }`}>
+              {accountStatus === "reactivation" && <Check className="w-4 h-4" strokeWidth={3} />}
+            </div>
+          </motion.button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Step5Eligibility(props: {
+  userRole: UserRole;
+  blueIc: "" | "Yes" | "No"; setBlueIc: (v: "Yes" | "No") => void;
+  licenseType: string; setLicenseType: (v: string) => void;
+  criminal: "" | "clean" | "has_record"; setCriminal: (v: "clean" | "has_record") => void;
+  showWarning: boolean;
+}) {
+  const { userRole, blueIc, setBlueIc, licenseType, setLicenseType, criminal, setCriminal, showWarning } = props;
+  const licenses = userRole === "GrabCar" ? GRABCAR_LICENSES : GRABFOOD_LICENSES;
+  return (
+    <div className="space-y-7">
+      <SectionHeading
+        title="STEP 5: ELIGIBILITY CHECK"
+        subtitle="Please confirm that you meet all the following requirements. All questions must be answered to proceed"
+      />
+
+      <div>
+        <div className="font-bold text-slate-900">Are you a Malaysian citizen with a Blue IC?</div>
+        <RadioGroup
+          className="flex gap-8 mt-3"
+          value={blueIc}
+          onValueChange={(v) => setBlueIc(v as "Yes" | "No")}
+        >
+          {(["Yes", "No"] as const).map((o) => (
+            <label key={o} className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+              <RadioGroupItem value={o} className="border-brand text-brand" /> {o}
+            </label>
+          ))}
+        </RadioGroup>
+        {blueIc === "No" && (
+          <div className="mt-3 p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700 flex items-start gap-2">
+            <AlertCircle className="w-4 h-4 mt-0.5 shrink-0" />
+            You must have Malaysian Blue IC to register.
+          </div>
+        )}
+      </div>
+
+      <div>
+        <div className="font-bold text-slate-900">Driving License</div>
+        <RadioGroup className="grid gap-2 mt-3" value={licenseType} onValueChange={setLicenseType}>
+          {licenses.map((o) => (
+            <label
+              key={o.v}
+              className={`flex items-center gap-3 p-3 rounded-lg cursor-pointer text-slate-800 font-medium border transition-colors ${
+                licenseType === o.v ? "border-brand bg-brand/5" : "border-transparent hover:border-slate-200"
+              }`}
+            >
+              <RadioGroupItem value={o.v} className="border-brand text-brand" /> {o.label}
+            </label>
+          ))}
+        </RadioGroup>
+      </div>
+
+      <div>
+        <div className="font-bold text-slate-900">Do you have any criminal record or issues?</div>
+        <RadioGroup
+          className="flex flex-col gap-2 mt-3"
+          value={criminal}
+          onValueChange={(v) => setCriminal(v as "clean" | "has_record")}
+        >
+          <label className="flex items-center gap-3 cursor-pointer text-slate-800 font-medium p-2">
+            <RadioGroupItem value="clean" className="border-brand text-brand" /> NO, I am clean
+          </label>
+          <label className="flex items-center gap-3 cursor-pointer text-slate-800 font-medium p-2">
+            <RadioGroupItem value="has_record" className="border-brand text-brand" /> YES, I have a record
+          </label>
+        </RadioGroup>
+      </div>
+
+      {showWarning && blueIc === "Yes" && (
+        <div className="p-4 rounded-xl border border-amber-300 bg-amber-50 flex items-start gap-3">
+          <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
+          <div className="text-sm text-amber-800">
+            You may not be eligible. Our team will review your application.
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Step6Vehicle(props: {
+  userRole: UserRole;
+  psv: "" | "have_psv" | "no_psv"; setPsv: (v: "have_psv" | "no_psv") => void;
+  carAvailable: "" | "Yes" | "No"; setCarAvailable: (v: "Yes" | "No") => void;
+  carModel: string; setCarModel: (v: string) => void;
+  carYear: string; setCarYear: (v: string) => void;
+  carYearValid: boolean;
+  hasMotor: "" | "Yes" | "No"; setHasMotor: (v: "Yes" | "No") => void;
+  motorDetails: string; setMotorDetails: (v: string) => void;
+  captchaRef: React.RefObject<HTMLDivElement>;
+}) {
+  const {
+    userRole, psv, setPsv, carAvailable, setCarAvailable, carModel, setCarModel,
+    carYear, setCarYear, carYearValid, hasMotor, setHasMotor, motorDetails, setMotorDetails, captchaRef,
+  } = props;
+
+  return (
+    <div className="space-y-6">
+      <SectionHeading
+        title={userRole === "GrabCar" ? "STEP 6: VEHICLE & PSV DETAILS" : "STEP 6: VEHICLE INFORMATION"}
+        subtitle="Provide your vehicle information and PSV license status."
+      />
+
+      {userRole === "GrabCar" ? (
+        <>
+          <div>
+            <div className="font-bold text-slate-900">Do you have a PSV (Public Service Vehicle) License?</div>
+            <RadioGroup
+              className="flex gap-8 mt-3"
+              value={psv}
+              onValueChange={(v) => setPsv(v as "have_psv" | "no_psv")}
+            >
+              <label className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+                <RadioGroupItem value="have_psv" className="border-brand text-brand" /> Yes
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+                <RadioGroupItem value="no_psv" className="border-brand text-brand" /> No
+              </label>
+            </RadioGroup>
+          </div>
+
+          <div>
+            <div className="font-bold text-slate-900">Do you have a car available for GrabCar?</div>
+            <RadioGroup
+              className="flex gap-8 mt-3"
+              value={carAvailable}
+              onValueChange={(v) => setCarAvailable(v as "Yes" | "No")}
+            >
+              <label className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+                <RadioGroupItem value="Yes" className="border-brand text-brand" /> Yes
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+                <RadioGroupItem value="No" className="border-brand text-brand" /> No
+              </label>
+            </RadioGroup>
+          </div>
+
+          {carAvailable === "Yes" && (
+            <div className="grid md:grid-cols-2 gap-5">
+              <div>
+                <FieldLabel>Car Model</FieldLabel>
+                <Input className={inputCls} placeholder="e.g. Myvi, Saga, Wira"
+                  value={carModel} onChange={(e) => setCarModel(e.target.value)} />
+              </div>
+              <div>
+                <FieldLabel>Year of Manufacture / Purchase</FieldLabel>
+                <Input
+                  className={inputCls}
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  maxLength={4}
+                  placeholder="e.g. 2023"
+                  value={carYear}
+                  onChange={(e) => setCarYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
+                />
+                {carYear && !carYearValid && (
+                  <p className="text-xs mt-1.5 text-red-600">Enter a valid 4-digit year between 1990 and {new Date().getFullYear()}.</p>
+                )}
+              </div>
+            </div>
+          )}
+        </>
+      ) : (
+        <>
+          <div>
+            <div className="font-bold text-slate-900">Do you have a motorcycle?</div>
+            <RadioGroup
+              className="flex gap-8 mt-3"
+              value={hasMotor}
+              onValueChange={(v) => setHasMotor(v as "Yes" | "No")}
+            >
+              <label className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+                <RadioGroupItem value="Yes" className="border-brand text-brand" /> Yes
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
+                <RadioGroupItem value="No" className="border-brand text-brand" /> No
+              </label>
+            </RadioGroup>
+          </div>
+
+          {hasMotor === "Yes" && (
+            <div>
+              <FieldLabel>Motorcycle details (model, cc, year) — optional</FieldLabel>
+              <Input className={inputCls} placeholder="e.g. Wave, 150cc, 2024"
+                value={motorDetails} onChange={(e) => setMotorDetails(e.target.value)} />
+            </div>
+          )}
+
+          {hasMotor === "No" && (
+            <div className="p-4 rounded-xl border border-red-200 bg-red-50 flex items-start gap-3">
+              <XCircle className="w-5 h-5 text-red-600 mt-0.5 shrink-0" />
+              <div className="text-sm text-red-700">
+                You need to have a motorcycle to apply as a GrabFood Rider.
+              </div>
+            </div>
+          )}
+        </>
+      )}
+
+      <div className="pt-2">
+        <FieldLabel>Verification</FieldLabel>
+        <div ref={captchaRef} className="mt-2" />
+        <p className="text-xs text-slate-500 mt-2">Please complete the reCAPTCHA to submit your registration.</p>
+      </div>
+    </div>
+  );
+}
