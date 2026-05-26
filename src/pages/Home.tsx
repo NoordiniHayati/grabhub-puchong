@@ -126,6 +126,22 @@ const fadeUp = {
 const Home = () => {
   const { content, setContent } = useHomepageContent();
   const { editing, close } = useHomepageEdit();
+  const location = useLocation();
+
+  // Scroll to hash section on mount / hash change (e.g. /#services)
+  useEffect(() => {
+    const hash = location.hash?.replace("#", "");
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    // Wait a tick for sections to mount
+    const t = setTimeout(() => {
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+    return () => clearTimeout(t);
+  }, [location.hash, location.key]);
 
   return (
     <>
