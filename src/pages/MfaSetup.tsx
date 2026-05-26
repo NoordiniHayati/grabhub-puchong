@@ -29,6 +29,9 @@ const MfaSetup = () => {
   const setupVerifiedRef = useRef(false);
   const exitingRef = useRef(false);
 
+  const getErrorMessage = (error: unknown, fallback: string) =>
+    error instanceof Error ? error.message : fallback;
+
   useEffect(() => {
     factorIdRef.current = factorId;
   }, [factorId]);
@@ -82,9 +85,9 @@ const MfaSetup = () => {
         const canGenerate = await cleanExistingFactors();
         if (cancelled) return;
         if (canGenerate) setChecking(false);
-      } catch (e: any) {
+      } catch (e: unknown) {
         if (cancelled) return;
-        setError(e?.message || "Could not prepare MFA setup.");
+        setError(getErrorMessage(e, "Could not prepare MFA setup."));
         setChecking(false);
       }
     })();
@@ -194,8 +197,8 @@ const MfaSetup = () => {
       setFactorId(data.id);
       setQr(data.totp.qr_code);
       setSecret(data.totp.secret);
-    } catch (e: any) {
-      setError(e?.message || "Could not generate MFA QR code.");
+    } catch (e: unknown) {
+      setError(getErrorMessage(e, "Could not generate MFA QR code."));
     } finally {
       setEnrolling(false);
     }
