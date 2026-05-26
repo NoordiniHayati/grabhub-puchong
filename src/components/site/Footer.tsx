@@ -1,46 +1,77 @@
 import { Link } from "react-router-dom";
-import { Mail, Phone, MapPin } from "lucide-react";
+import { Mail, Phone, MapPin, ArrowUpRight } from "lucide-react";
 import { Logo } from "./Logo";
 
+const linkCls = "text-muted-foreground hover:text-brand transition-colors inline-flex items-center gap-1 group";
+
 export const Footer = () => (
-  <footer className="relative mt-24 border-t border-border/60 overflow-hidden">
+  <footer className="relative mt-24 overflow-hidden">
     <div className="absolute inset-0 gradient-sidebar" />
-    <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[800px] h-[400px] rounded-full bg-brand/10 blur-[120px] pointer-events-none" />
-    <div className="relative container py-16 grid grid-cols-1 md:grid-cols-4 gap-10">
-      <div>
-        <Logo />
-        <p className="text-sm text-muted-foreground mt-4 leading-relaxed">
-          Your trusted hub for GrabCar &amp; GrabFood registration, reactivation and PSV guidance.
-        </p>
-      </div>
-      <div>
-        <h4 className="font-display font-semibold mb-4 text-foreground">Quick Links</h4>
-        <ul className="space-y-2.5 text-sm text-muted-foreground">
-          <li><Link to="/about" className="hover:text-brand transition-colors">About Us</Link></li>
-          <li><Link to="/services" className="hover:text-brand transition-colors">Services</Link></li>
-          <li><Link to="/guide" className="hover:text-brand transition-colors">Guide</Link></li>
-          <li><Link to="/articles" className="hover:text-brand transition-colors">Articles</Link></li>
-        </ul>
-      </div>
-      <div>
-        <h4 className="font-display font-semibold mb-4 text-foreground">Get Started</h4>
-        <ul className="space-y-2.5 text-sm text-muted-foreground">
-          <li><Link to="/register" className="hover:text-brand transition-colors">Register Now</Link></li>
-          <li><Link to="/contact" className="hover:text-brand transition-colors">Contact Us</Link></li>
-          <li><Link to="/staff-login" className="hover:text-brand transition-colors">Staff Login</Link></li>
-        </ul>
-      </div>
-      <div>
-        <h4 className="font-display font-semibold mb-4 text-foreground">Contact</h4>
-        <ul className="space-y-3 text-sm text-muted-foreground">
-          <li className="flex gap-2"><MapPin size={16} className="text-brand mt-0.5" /> Puchong, Selangor</li>
-          <li className="flex gap-2"><Phone size={16} className="text-brand mt-0.5" /> +60 — — ——— ——</li>
-          <li className="flex gap-2"><Mail size={16} className="text-brand mt-0.5" /> hello@grabhubpuchong.my</li>
-        </ul>
+    <div className="absolute inset-0 bg-dot opacity-[0.4] pointer-events-none" />
+    <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[900px] h-[420px] rounded-full bg-brand/12 blur-[140px] pointer-events-none" />
+    <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-brand/40 to-transparent" />
+
+    <div className="relative container py-16">
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-10">
+        <div className="md:col-span-4">
+          <Logo />
+          <p className="text-sm text-muted-foreground mt-5 leading-relaxed max-w-sm">
+            Your trusted hub for GrabCar &amp; GrabFood registration, reactivation and PSV guidance —
+            structured intake, document prep, staff-assisted follow-up.
+          </p>
+          <div className="mt-5 inline-flex items-center gap-2 px-3 py-1.5 rounded-full glass-brand text-brand text-[11px] font-semibold uppercase tracking-wider">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand animate-pulse-brand" />
+            Open in Puchong · Office hours
+          </div>
+        </div>
+
+        <div className="md:col-span-2">
+          <h4 className="font-display font-semibold mb-4 text-foreground text-sm uppercase tracking-wider">Explore</h4>
+          <ul className="space-y-2.5 text-sm">
+            <li><Link to="/about" className={linkCls}>About</Link></li>
+            <li><Link to="/services" className={linkCls}>Services</Link></li>
+            <li><Link to="/guide" className={linkCls}>Guide</Link></li>
+            <li><Link to="/articles" className={linkCls}>Articles</Link></li>
+          </ul>
+        </div>
+
+        <div className="md:col-span-2">
+          <h4 className="font-display font-semibold mb-4 text-foreground text-sm uppercase tracking-wider">Get started</h4>
+          <ul className="space-y-2.5 text-sm">
+            <li><Link to="/register" className={linkCls}>Register <ArrowUpRight className="w-3 h-3 opacity-0 group-hover:opacity-100 transition-opacity" /></Link></li>
+            <li><Link to="/contact" className={linkCls}>Contact</Link></li>
+            <li><Link to="/staff-login" className={linkCls}>Staff Portal</Link></li>
+          </ul>
+        </div>
+
+        <div className="md:col-span-4">
+          <h4 className="font-display font-semibold mb-4 text-foreground text-sm uppercase tracking-wider">Contact</h4>
+          <ul className="space-y-3 text-sm text-muted-foreground">
+            <li className="flex items-start gap-3">
+              <span className="w-8 h-8 rounded-lg glass-brand text-brand flex items-center justify-center shrink-0">
+                <MapPin size={14} />
+              </span>
+              <span className="pt-1">Puchong, Selangor</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="w-8 h-8 rounded-lg glass-brand text-brand flex items-center justify-center shrink-0">
+                <Phone size={14} />
+              </span>
+              <span className="pt-1">+60 — — ——— ——</span>
+            </li>
+            <li className="flex items-start gap-3">
+              <span className="w-8 h-8 rounded-lg glass-brand text-brand flex items-center justify-center shrink-0">
+                <Mail size={14} />
+              </span>
+              <span className="pt-1">hello@grabhubpuchong.my</span>
+            </li>
+          </ul>
+        </div>
       </div>
     </div>
+
     <div className="relative border-t border-border/60">
-      <div className="container py-5 text-xs text-muted-foreground flex flex-col md:flex-row justify-between gap-2">
+      <div className="container py-5 text-xs text-muted-foreground flex flex-col md:flex-row items-center justify-between gap-2">
         <span>© {new Date().getFullYear()} Grab Hub Puchong. All rights reserved.</span>
         <span>Independent service hub. Not affiliated with Grab Holdings.</span>
       </div>
