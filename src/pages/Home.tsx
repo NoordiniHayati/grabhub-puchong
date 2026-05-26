@@ -1,4 +1,5 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 import {
   ArrowRight,
@@ -125,6 +126,22 @@ const fadeUp = {
 const Home = () => {
   const { content, setContent } = useHomepageContent();
   const { editing, close } = useHomepageEdit();
+  const location = useLocation();
+
+  // Scroll to hash section on mount / hash change (e.g. /#services)
+  useEffect(() => {
+    const hash = location.hash?.replace("#", "");
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+    // Wait a tick for sections to mount
+    const t = setTimeout(() => {
+      const el = document.getElementById(hash);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }, 50);
+    return () => clearTimeout(t);
+  }, [location.hash, location.key]);
 
   return (
     <>
@@ -136,7 +153,7 @@ const Home = () => {
       />
 
       {/* ================= HERO (original layout, modernized) ================= */}
-      <section className="relative overflow-hidden">
+      <section id="home" className="relative overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 gradient-hero" />
         <div className="absolute inset-0 bg-grid opacity-[0.06] animate-grid pointer-events-none" />
         <div className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-brand/20 blur-[150px] animate-glow" />
@@ -236,7 +253,7 @@ const Home = () => {
 
 
       {/* ================= SERVICES (white cards w/ green border) ================= */}
-      <section className="relative container py-20 lg:py-28">
+      <section id="services" className="relative container py-20 lg:py-28 scroll-mt-24">
         <motion.div
           initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={fadeUp}
           className="flex justify-center"
@@ -279,7 +296,7 @@ const Home = () => {
 
 
       {/* ================= GUIDE ================= */}
-      <section className="relative border-y border-border/60 overflow-hidden">
+      <section id="guide" className="relative border-y border-border/60 overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 gradient-sidebar" />
         <div className="absolute inset-0 bg-dot opacity-[0.5] pointer-events-none" />
         <div className="container relative py-20 lg:py-28 grid lg:grid-cols-[1fr_1.15fr] gap-14 items-center">
@@ -323,7 +340,7 @@ const Home = () => {
       </section>
 
       {/* ================= ARTICLES ================= */}
-      <section className="container py-20 lg:py-28">
+      <section id="articles" className="container py-20 lg:py-28 scroll-mt-24">
         <motion.div
           initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={fadeUp}
           className="flex flex-col md:flex-row md:items-end justify-between gap-6"
@@ -378,7 +395,7 @@ const Home = () => {
       </section>
 
       {/* ================= CONTACT ================= */}
-      <section className="relative border-y border-border/60 overflow-hidden">
+      <section id="contact" className="relative border-y border-border/60 overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 gradient-hero opacity-90" />
         <div className="absolute -top-32 right-0 w-[500px] h-[500px] rounded-full bg-brand/15 blur-[140px]" />
         <div className="container relative py-20 lg:py-28">
@@ -442,7 +459,7 @@ const Home = () => {
       </section>
 
       {/* ================= ABOUT ================= */}
-      <section className="container py-20 lg:py-28">
+      <section id="about" className="container py-20 lg:py-28 scroll-mt-24">
         <div className="grid lg:grid-cols-[1.05fr_1fr] gap-14 items-center">
           <motion.div
             initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }}
