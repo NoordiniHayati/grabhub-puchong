@@ -130,7 +130,7 @@ const MfaSetup = () => {
       <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-brand-glow/15 blur-[120px] pointer-events-none" />
 
       <div className="w-full max-w-md relative animate-scale-in">
-        <div className="flex justify-center mb-6"><Logo /></div>
+        <div className="flex justify-center mb-6"><Logo disabled /></div>
         <Card className="glass-strong p-8 shadow-elev border-border/50">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-brand text-brand text-[11px] font-semibold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" /> Set Up Two-Factor Auth
