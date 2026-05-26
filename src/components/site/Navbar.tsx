@@ -18,12 +18,12 @@ import { canEditHomepage } from "@/lib/homepageContent";
 import { useHomepageEdit } from "@/context/HomepageEditContext";
 
 const links = [
-  { to: "/", label: "Home" },
-  { to: "/services", label: "Services" },
-  { to: "/guide", label: "Guide" },
-  { to: "/articles", label: "Articles" },
-  { to: "/contact", label: "Contact" },
-  { to: "/about", label: "About" },
+  { id: "home", label: "Home" },
+  { id: "services", label: "Services" },
+  { id: "guide", label: "Guide" },
+  { id: "articles", label: "Articles" },
+  { id: "contact", label: "Contact" },
+  { id: "about", label: "About" },
 ];
 
 const ROLE_LABEL: Record<string, string> = {
