@@ -33,7 +33,7 @@ const StaffLogin = () => {
       navigate("/mfa-verify", { replace: true });
       return;
     }
-    if (hasVerifiedTotp === false && aal === "aal1") {
+    if (hasVerifiedTotp === false && aal !== "aal2") {
       navigate("/mfa-setup", { replace: true });
       return;
     }
