@@ -153,7 +153,7 @@ const Home = () => {
       />
 
       {/* ================= HERO (original layout, modernized) ================= */}
-      <section className="relative overflow-hidden">
+      <section id="home" className="relative overflow-hidden scroll-mt-24">
         <div className="absolute inset-0 gradient-hero" />
         <div className="absolute inset-0 bg-grid opacity-[0.06] animate-grid pointer-events-none" />
         <div className="absolute -top-40 -left-40 w-[520px] h-[520px] rounded-full bg-brand/20 blur-[150px] animate-glow" />
