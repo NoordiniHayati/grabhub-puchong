@@ -37,6 +37,13 @@ export const ProtectedRoute = ({ role, children }: Props) => {
   }
 
   // Enforce AAL2 before allowing dashboard access
+  if (aal !== "aal2" && hasVerifiedTotp === null) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-6 h-6 animate-spin text-brand" />
+      </div>
+    );
+  }
   if (hasVerifiedTotp === true && aal !== "aal2") {
     return <Navigate to="/mfa-verify" replace />;
   }
