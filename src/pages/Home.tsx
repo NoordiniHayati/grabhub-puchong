@@ -228,13 +228,6 @@ const Home = () => {
       </section>
 
 
-
-      {/* ================= SERVICES ================= */}
-      <section className="container py-20 lg:py-28">
-        <motion.div
-          initial="hidden" whileInView="show" viewport={{ once: true, amount: 0.3 }} variants={fadeUp}
-          className="max-w-2xl"
-        >
       {/* ================= SERVICES (white cards w/ green border) ================= */}
       <section className="relative container py-20 lg:py-28">
         <motion.div
