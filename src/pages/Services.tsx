@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { Car, Bike, ShieldCheck, Award, FileCheck, Check } from "lucide-react";
+import { Car, Bike, ShieldCheck, Award, FileCheck, Check, ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/site/PageHero";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -14,17 +14,22 @@ const services = [
 
 const Services = () => (
   <>
-    <PageHero eyebrow="Services" title="Everything you need for GrabCar & GrabFood" subtitle="Pick the service that fits you. We'll guide you the rest of the way." />
-    <section className="container py-16 grid lg:grid-cols-2 gap-6">
-      {services.map((s) => (
-        <Card key={s.title} className="p-7 shadow-card-hover">
-          <div className="flex gap-4">
-            <div className="w-12 h-12 rounded-xl bg-brand/10 text-brand flex items-center justify-center shrink-0">
-              <s.icon className="w-6 h-6" />
+    <PageHero
+      eyebrow="Services"
+      title="Everything you need for GrabCar & GrabFood"
+      subtitle="Pick the service that fits you. We'll guide you the rest of the way."
+    />
+    <section className="container py-20 grid lg:grid-cols-2 gap-6">
+      {services.map((s, i) => (
+        <Card key={s.title} className="glass-strong p-7 border-border/40 shadow-card-hover relative overflow-hidden group" style={{ animationDelay: `${i * 60}ms` }}>
+          <div className="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-brand/15 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity" />
+          <div className="relative flex gap-5">
+            <div className="w-14 h-14 rounded-2xl gradient-brand text-brand-foreground flex items-center justify-center shadow-brand shrink-0">
+              <s.icon className="w-7 h-7" />
             </div>
             <div className="flex-1">
-              <h3 className="text-xl font-bold text-foreground">{s.title}</h3>
-              <p className="text-sm text-muted-foreground mt-2">{s.desc}</p>
+              <h3 className="text-xl font-display font-bold text-foreground">{s.title}</h3>
+              <p className="text-sm text-muted-foreground mt-2 leading-relaxed">{s.desc}</p>
               <ul className="mt-4 space-y-1.5">
                 {s.benefits.map((b) => (
                   <li key={b} className="flex items-center gap-2 text-sm text-foreground/85">
@@ -32,9 +37,9 @@ const Services = () => (
                   </li>
                 ))}
               </ul>
-              <div className="flex gap-2 mt-5">
-                <Button asChild size="sm" className="gradient-brand"><Link to="/register">Start Registration</Link></Button>
-                <Button asChild size="sm" variant="outline"><Link to="/guide">View Guide</Link></Button>
+              <div className="flex gap-2 mt-6">
+                <Button asChild size="sm" className="gradient-brand shadow-brand font-semibold"><Link to="/register">Start Registration <ArrowRight className="w-3.5 h-3.5" /></Link></Button>
+                <Button asChild size="sm" variant="outline" className="border-border/70"><Link to="/guide">View Guide</Link></Button>
               </div>
             </div>
           </div>
