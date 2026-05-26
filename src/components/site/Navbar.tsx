@@ -236,21 +236,21 @@ export const Navbar = () => {
       {open && (
         <div className="lg:hidden mx-auto max-w-6xl mt-2 rounded-3xl glass-strong p-4 animate-fade-in">
           <div className="flex flex-col gap-1">
-            {links.map((l) => (
-              <NavLink
-                key={l.to}
-                to={l.to}
-                end={l.to === "/"}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) =>
-                  `px-4 py-2.5 rounded-full text-sm font-medium ${
+            {links.map((l) => {
+              const isActive = isHome && activeId === l.id;
+              return (
+                <button
+                  key={l.id}
+                  type="button"
+                  onClick={() => goToSection(l.id)}
+                  className={`text-left px-4 py-2.5 rounded-full text-sm font-medium ${
                     isActive ? "bg-brand/10 text-brand ring-1 ring-brand/40" : "text-foreground/80"
-                  }`
-                }
-              >
-                {l.label}
-              </NavLink>
-            ))}
+                  }`}
+                >
+                  {l.label}
+                </button>
+              );
+            })}
             <div className="h-px my-2 bg-border/60" />
             {isLoggedIn ? (
               <div className="flex flex-col gap-2">
