@@ -1089,8 +1089,6 @@ function Step6Vehicle(props: {
         </FieldLabel>
         <div ref={captchaRef} className="mt-2" />
         <p className="text-xs text-slate-500 mt-2">Please complete the reCAPTCHA to submit your registration.</p>
-        <div className="mt-4 min-h-[90px] flex items-start">
-    <div ref={captchaRef} />
       </div>
     </div>
   );
