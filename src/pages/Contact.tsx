@@ -239,6 +239,9 @@ const Contact = () => {
               </div>
               <p className="text-xs text-muted-foreground mt-2">Please upload your resume in PDF format only. One file only.</p>
             </div>
+            <div>
+              <RecaptchaVerifier ref={widgetRef} onChange={setCaptchaToken} />
+            </div>
             <Button type="submit" disabled={submitting} className="gradient-brand">
               {submitting ? "Submitting..." : "Submit Application"}
             </Button>

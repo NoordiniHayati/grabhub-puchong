@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
 import { supabase } from "@/lib/supabase";
+import { RecaptchaVerifier } from "@/components/security/RecaptchaVerifier";
+import { useRecaptchaVerification } from "@/hooks/useRecaptchaVerification";
 
 const ForgotPasswordRequest = () => {
   const navigate = useNavigate();
