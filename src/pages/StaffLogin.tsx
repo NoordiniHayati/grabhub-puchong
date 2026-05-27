@@ -10,7 +10,7 @@ import { Logo } from "@/components/site/Logo";
 import { supabase, ROLE_TO_PATH, StaffRole } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
-const RECAPTCHA_SITE_KEY = "6Ldn5p4sAAAAAA5Mrjnt_mDjLfcsadxqwxFBIsGd";
+const RECAPTCHA_SITE_KEY = "6Ldnjf4sAAAAAHUA2NVXNpMuD7TNQzJqFRWzGeR1";
 
 declare global {
   interface Window {
