@@ -19,6 +19,13 @@ const StaffLogin = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const { data, error } = await supabase.functions.invoke("staff-login-with-recaptcha", {
+    body: {
+      email: email.trim(),
+      password,
+      recaptchaToken: captchaToken,
+    },
+  });
   // Auto-redirect if already signed in with valid profile
   useEffect(() => {
     if (authLoading) return;
