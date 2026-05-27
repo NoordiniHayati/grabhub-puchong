@@ -44,13 +44,7 @@ const StaffLogin = () => {
     const path = ROLE_TO_PATH[profile.role as StaffRole];
     if (path) navigate(path, { replace: true });
   }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
-  const { data, error } = await supabase.functions.invoke("staff-login-with-recaptcha", {
-    body: {
-      email: email.trim(),
-      password,
-      recaptchaToken: captchaToken,
-    },
-  });
+
   // Show locked notice when redirected here due to lock
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -66,10 +60,42 @@ const StaffLogin = () => {
     setError(null);
     setLoading(true);
 
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+ const { data, error } = await supabase.functions.invoke("staff-login-with-recaptcha", {
+    body: {
       email: email.trim(),
       password,
-    });
+      recaptchaToken: captchaToken,
+    },
+  });
+
+  if (error) {
+    console.error("Edge Function error:", error);
+    setError(error.message || "Login failed.");
+    setLoading(false);
+    return;
+  }
+
+  if (data?.error) {
+    setError(data.error);
+    setLoading(false);
+    return;
+  }
+
+  if (!data?.session || !data?.profile) {
+    setError("Invalid login response from server.");
+    setLoading(false);
+    return;
+  }
+
+  await supabase.auth.setSession({
+    access_token: data.session.access_token,
+    refresh_token: data.session.refresh_token,
+  });
+
+  const prof = data.profile;
+
+  // continue with your existing profile checks below
+};
 
     if (signInError || !signInData.user) {
       setError(signInError?.message || "Invalid credentials. Please try again.");
@@ -148,9 +174,7 @@ const StaffLogin = () => {
       <div className="absolute inset-0 pointer-events-none opacity-[0.04] [background-image:linear-gradient(hsl(var(--foreground))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--foreground))_1px,transparent_1px)] [background-size:48px_48px]" />
 
       <div className="w-full max-w-md relative animate-scale-in">
-        <div className="flex justify-center mb-6">
-          <Logo />
-        </div>
+        <div className="flex justify-center mb-6"><Logo /></div>
         <Card className="glass-strong p-8 shadow-elev border-border/50">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-brand text-brand text-[11px] font-semibold uppercase tracking-wider">
             <ShieldCheck className="w-3.5 h-3.5" /> Secure Staff Portal
@@ -159,9 +183,7 @@ const StaffLogin = () => {
           <p className="text-sm text-muted-foreground mt-1">Authorized staff only. All sessions are encrypted.</p>
 
           {error && (
-            <div className="mt-5 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm animate-fade-in">
-              {error}
-            </div>
+            <div className="mt-5 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm animate-fade-in">{error}</div>
           )}
 
           <form onSubmit={handleSubmit} className="mt-6 grid gap-4">
@@ -189,20 +211,13 @@ const StaffLogin = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShow(!show)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand transition-colors"
-                  aria-label={show ? "Hide password" : "Show password"}
-                >
+                <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand transition-colors" aria-label={show ? "Hide password" : "Show password"}>
                   {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2 cursor-pointer text-muted-foreground">
-                <Checkbox /> <span>Remember me</span>
-              </label>
+              <label className="flex items-center gap-2 cursor-pointer text-muted-foreground"><Checkbox /> <span>Remember me</span></label>
               <button
                 type="button"
                 onClick={() => navigate("/forgot-password-request")}
@@ -211,18 +226,8 @@ const StaffLogin = () => {
                 Forgot password?
               </button>
             </div>
-            <Button
-              type="submit"
-              disabled={loading}
-              className="gradient-brand hover:opacity-95 shadow-brand w-full h-11 font-semibold"
-            >
-              {loading ? (
-                <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…
-                </>
-              ) : (
-                "Sign in securely"
-              )}
+            <Button type="submit" disabled={loading} className="gradient-brand hover:opacity-95 shadow-brand w-full h-11 font-semibold">
+              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…</> : "Sign in securely"}
             </Button>
           </form>
 
@@ -232,9 +237,7 @@ const StaffLogin = () => {
         </Card>
 
         <p className="text-center text-xs text-muted-foreground mt-5">
-          <Link to="/" className="hover:text-brand transition-colors">
-            ← Back to homepage
-          </Link>
+          <Link to="/" className="hover:text-brand transition-colors">← Back to homepage</Link>
         </p>
       </div>
     </div>
