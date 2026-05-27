@@ -32,7 +32,7 @@ import {
   GMAIL_ERROR_EN,
 } from "@/utils/customerValidation";
 
-const RECAPTCHA_SITE_KEY = "6Ldn5p4sAAAAAA5Mrjnt_mDjLfcsadxqwxFBIsGd";
+const RECAPTCHA_SITE_KEY = "6Ldnjf4sAAAAAHUA2NVXNpMuD7TNQzJqFRWzGeR1";
 
 declare global {
   interface Window {
