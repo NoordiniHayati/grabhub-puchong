@@ -17,6 +17,7 @@ declare global {
     grecaptcha?: {
       render: (el: HTMLElement, opts: Record<string, unknown>) => number;
       reset: (id?: number) => void;
+      getResponse: (id?: number) => string;
     };
     onRecaptchaLoad?: () => void;
   }
