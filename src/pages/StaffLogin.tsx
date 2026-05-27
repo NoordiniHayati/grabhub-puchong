@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, ShieldCheck, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,99 +10,129 @@ import { Logo } from "@/components/site/Logo";
 import { supabase, ROLE_TO_PATH, StaffRole } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
+const RECAPTCHA_SITE_KEY = "6Ldn5p4sAAAAAA5Mrjnt_mDjLfcsadxqwxFBIsGd";
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      render: (el: HTMLElement, opts: Record<string, unknown>) => number;
+      reset: (id?: number) => void;
+      getResponse: (id?: number) => string;
+    };
+    onRecaptchaLoad?: () => void;
+  }
+}
+
 const StaffLogin = () => {
   const navigate = useNavigate();
-  const { user, profile, loading: authLoading, aal, hasVerifiedTotp } = useAuth();
+  const { user, profile, loading: authLoading } = useAuth();
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<number | null>(null);
+
+  // Load reCAPTCHA script and render widget
+  useEffect(() => {
+    const renderWidget = () => {
+      if (!window.grecaptcha || !captchaRef.current || widgetIdRef.current !== null) return;
+      try {
+        widgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
+          sitekey: RECAPTCHA_SITE_KEY,
+          callback: (token: string) => setCaptchaToken(token),
+          "expired-callback": () => setCaptchaToken(null),
+          "error-callback": () => setCaptchaToken(null),
+        });
+      } catch {
+        // already rendered
+      }
+    };
+
+    if (window.grecaptcha) {
+      renderWidget();
+    } else {
+      window.onRecaptchaLoad = renderWidget;
+      const existing = document.querySelector("script[data-recaptcha]");
+      if (!existing) {
+        const s = document.createElement("script");
+        s.src = "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit";
+        s.async = true;
+        s.defer = true;
+        s.setAttribute("data-recaptcha", "true");
+        document.head.appendChild(s);
+      }
+    }
+  }, []);
+
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    try {
+      window.grecaptcha?.reset(widgetIdRef.current ?? undefined);
+    } catch {
+      /* noop */
+    }
+  };
 
   // Auto-redirect if already signed in with valid profile
   useEffect(() => {
-    if (authLoading) return;
-    if (!user || !profile) return;
-    if (profile.status !== "active" || profile.account_locked === true) return;
-    if (profile.first_login_completed === false) {
-      navigate("/first-time-password-change", { replace: true });
-      return;
+    if (!authLoading && user && profile && profile.status === "active" && profile.account_locked !== true) {
+      if (profile.first_login_completed === false) {
+        navigate("/first-time-password-change", { replace: true });
+        return;
+      }
+      const path = ROLE_TO_PATH[profile.role as StaffRole];
+      if (path) navigate(path, { replace: true });
     }
-    // MFA gating
-    if (hasVerifiedTotp === true && aal !== "aal2") {
-      navigate("/mfa-verify", { replace: true });
-      return;
-    }
-    if (hasVerifiedTotp === false && aal !== "aal2") {
-      navigate("/mfa-setup", { replace: true });
-      return;
-    }
-    if (hasVerifiedTotp === null && aal !== "aal2") {
-      navigate("/mfa-verify", { replace: true });
-      return;
-    }
-    const path = ROLE_TO_PATH[profile.role as StaffRole];
-    if (path) navigate(path, { replace: true });
-  }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
+  }, [authLoading, user, profile, navigate]);
 
   // Show locked notice when redirected here due to lock
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("locked") === "1") {
       setError("Access denied. Your account has been locked. Please contact IT Technician.");
-    } else if (params.get("mfa_abandoned") === "1") {
-      setError("MFA setup was not completed. Please login again.");
     }
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!captchaToken) {
+      setError("Please complete the reCAPTCHA verification.");
+      return;
+    }
+
     setLoading(true);
 
- const { data, error } = await supabase.functions.invoke("staff-login-with-recaptcha", {
-    body: {
-      email: email.trim(),
-      password,
-      recaptchaToken: captchaToken,
-    },
-  });
+    // Step 1: verify reCAPTCHA via edge function
+    const { data: capData, error: capErr } = await supabase.functions.invoke("verify-recaptcha", {
+      body: { token: captchaToken },
+    });
 
-  if (error) {
-    console.error("Edge Function error:", error);
-    setError(error.message || "Login failed.");
-    setLoading(false);
-    return;
-  }
-
-  if (data?.error) {
-    setError(data.error);
-    setLoading(false);
-    return;
-  }
-
-  if (!data?.session || !data?.profile) {
-    setError("Invalid login response from server.");
-    setLoading(false);
-    return;
-  }
-
-  await supabase.auth.setSession({
-    access_token: data.session.access_token,
-    refresh_token: data.session.refresh_token,
-  });
-
-  const prof = data.profile;
-
-  // continue with your existing profile checks below
-};
-
-    if (signInError || !signInData.user) {
-      setError(signInError?.message || "Invalid credentials. Please try again.");
+    if (capErr || !capData || (capData as { success?: boolean }).success !== true) {
+      setError("Captcha verification failed. Please try again.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
 
+    // Step 2: proceed with normal Supabase auth
+    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
+
+    if (signInError || !signInData.user) {
+      setError(signInError?.message || "Invalid credentials. Please try again.");
+      resetCaptcha();
+      setLoading(false);
+      return;
+    }
+
+    // Step 3: load staff profile
     const { data: prof, error: profErr } = await supabase
       .from("staff_profiles")
       .select("*")
@@ -112,6 +142,7 @@ const StaffLogin = () => {
     if (profErr || !prof) {
       await supabase.auth.signOut();
       setError("Access denied. No staff profile found for this account.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
@@ -119,6 +150,7 @@ const StaffLogin = () => {
     if (prof.status !== "active") {
       await supabase.auth.signOut();
       setError("Your account is inactive. Please contact your administrator.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
@@ -132,6 +164,7 @@ const StaffLogin = () => {
         /* noop */
       }
       setError("Access denied. Your account has been locked. Please contact IT Technician.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
@@ -140,6 +173,7 @@ const StaffLogin = () => {
     if (!path) {
       await supabase.auth.signOut();
       setError("Your account role is not recognized.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
@@ -149,50 +183,31 @@ const StaffLogin = () => {
       return;
     }
 
-    // MFA branching
-    const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    const { data: factorsData } = await supabase.auth.mfa.listFactors();
-    const hasVerifiedTotp = !!factorsData?.totp?.find((f) => (f.status as string) === "verified");
-
-    if (!hasVerifiedTotp) {
-      navigate("/mfa-setup", { replace: true });
-      return;
-    }
-
-    if (aalData?.currentLevel !== "aal2") {
-      navigate("/mfa-verify", { replace: true });
-      return;
-    }
-
     navigate(path, { replace: true });
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center gradient-hero p-4 relative overflow-hidden">
-      <div className="absolute top-1/4 -left-32 w-96 h-96 rounded-full bg-brand/20 blur-[120px] pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-brand-glow/15 blur-[120px] pointer-events-none" />
-      <div className="absolute inset-0 pointer-events-none opacity-[0.04] [background-image:linear-gradient(hsl(var(--foreground))_1px,transparent_1px),linear-gradient(90deg,hsl(var(--foreground))_1px,transparent_1px)] [background-size:48px_48px]" />
-
-      <div className="w-full max-w-md relative animate-scale-in">
-        <div className="flex justify-center mb-6"><Logo /></div>
-        <Card className="glass-strong p-8 shadow-elev border-border/50">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-brand text-brand text-[11px] font-semibold uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5" /> Secure Staff Portal
+    <div className="min-h-screen flex items-center justify-center gradient-hero p-4">
+      <div className="w-full max-w-md">
+        <div className="flex justify-center mb-6">
+          <Logo />
+        </div>
+        <Card className="p-8 shadow-2xl">
+          <div className="flex items-center gap-2 text-brand text-xs font-semibold uppercase tracking-wider">
+            <ShieldCheck className="w-4 h-4" /> Staff Portal
           </div>
-          <h1 className="text-2xl font-display font-bold text-foreground mt-4 tracking-tight">Welcome back</h1>
-          <p className="text-sm text-muted-foreground mt-1">Authorized staff only. All sessions are encrypted.</p>
+          <h1 className="text-2xl font-bold text-charcoal mt-2">Sign in to continue</h1>
+          <p className="text-sm text-charcoal/60 mt-1">Authorized staff only.</p>
 
-          {error && (
-            <div className="mt-5 p-3 rounded-lg bg-destructive/10 border border-destructive/30 text-destructive text-sm animate-fade-in">{error}</div>
-          )}
+          {error && <div className="mt-5 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
 
           <form onSubmit={handleSubmit} className="mt-6 grid gap-4">
             <div>
-              <Label className="text-foreground">Email</Label>
+              <Label>Email</Label>
               <Input
                 type="email"
                 required
-                className="mt-1.5 bg-background/50 border-border/70 focus-visible:border-brand"
+                className="mt-1.5"
                 placeholder="you@grabhubpuchong.my"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
@@ -200,44 +215,58 @@ const StaffLogin = () => {
               />
             </div>
             <div>
-              <Label className="text-foreground">Password</Label>
+              <Label>Password</Label>
               <div className="relative mt-1.5">
                 <Input
                   type={show ? "text" : "password"}
                   required
-                  className="bg-background/50 border-border/70 focus-visible:border-brand pr-10"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                 />
-                <button type="button" onClick={() => setShow(!show)} className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-brand transition-colors" aria-label={show ? "Hide password" : "Show password"}>
+                <button
+                  type="button"
+                  onClick={() => setShow(!show)}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                >
                   {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
             </div>
             <div className="flex items-center justify-between text-sm">
-              <label className="flex items-center gap-2 cursor-pointer text-muted-foreground"><Checkbox /> <span>Remember me</span></label>
+              <label className="flex items-center gap-2 cursor-pointer">
+                <Checkbox /> <span>Remember me</span>
+              </label>
               <button
                 type="button"
                 onClick={() => navigate("/forgot-password-request")}
-                className="text-brand hover:text-brand-glow transition-colors"
+                className="text-brand hover:underline"
               >
                 Forgot password?
               </button>
             </div>
-            <Button type="submit" disabled={loading} className="gradient-brand hover:opacity-95 shadow-brand w-full h-11 font-semibold">
-              {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…</> : "Sign in securely"}
+            <div ref={captchaRef} className="flex justify-center" />
+            <Button type="submit" disabled={loading || !captchaToken} className="gradient-brand w-full">
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…
+                </>
+              ) : (
+                "Sign in"
+              )}
             </Button>
           </form>
 
-          <p className="text-xs text-muted-foreground mt-5 text-center flex items-center justify-center gap-1.5">
-            <ShieldCheck className="w-3 h-3 text-brand" /> Access restricted. Unauthorized attempts are logged.
+          <p className="text-xs text-charcoal/50 mt-5 text-center">
+            Access restricted. Unauthorized attempts are logged.
           </p>
         </Card>
 
-        <p className="text-center text-xs text-muted-foreground mt-5">
-          <Link to="/" className="hover:text-brand transition-colors">← Back to homepage</Link>
+        <p className="text-center text-xs text-charcoal/50 mt-5">
+          <Link to="/" className="hover:text-brand">
+            ← Back to homepage
+          </Link>
         </p>
       </div>
     </div>
