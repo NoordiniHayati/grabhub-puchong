@@ -96,34 +96,126 @@ const StaffLogin = () => {
     }
   }, []);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setError(null);
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  setError(null);
 
-    if (!captchaToken) {
-      setError("Please complete the reCAPTCHA verification.");
-      return;
-    }
+  if (!captchaToken) {
+    setError("Please complete the reCAPTCHA verification.");
+    return;
+  }
 
-    setLoading(true);
+  setLoading(true);
 
-    // Step 1: verify reCAPTCHA via edge function
-    const { data: capData, error: capErr } = await supabase.functions.invoke("verify-recaptcha", {
-      body: { token: captchaToken },
-    });
+  try {
+    const { data, error: edgeError } = await supabase.functions.invoke(
+      "staff-login-with-recaptcha",
+      {
+        body: {
+          email: email.trim(),
+          password,
+          recaptchaToken: captchaToken,
+        },
+      }
+    );
 
-    if (capErr || !capData || (capData as { success?: boolean }).success !== true) {
-      setError("Captcha verification failed. Please try again.");
+    if (edgeError) {
+      console.error("Staff login Edge Function error:", edgeError);
+
+      let message = edgeError.message || "Login failed.";
+
+      try {
+        const context = (edgeError as any).context;
+        if (context) {
+          const body = await context.json();
+          console.error("Edge Function error body:", body);
+
+          if (body?.error) {
+            message = body.error;
+          }
+
+          if (body?.details) {
+            message += ` Details: ${JSON.stringify(body.details)}`;
+          }
+        }
+      } catch {
+        // keep default message
+      }
+
+      setError(message);
       resetCaptcha();
       setLoading(false);
       return;
     }
 
-    // Step 2: proceed with normal Supabase auth
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
+    if (data?.error) {
+      setError(data.error);
+      resetCaptcha();
+      setLoading(false);
+      return;
+    }
+
+    if (!data?.session || !data?.profile) {
+      setError("Invalid login response from server.");
+      resetCaptcha();
+      setLoading(false);
+      return;
+    }
+
+    await supabase.auth.setSession({
+      access_token: data.session.access_token,
+      refresh_token: data.session.refresh_token,
     });
+
+    const prof = data.profile;
+
+    if (prof.status !== "active") {
+      await supabase.auth.signOut();
+      setError("Your account is inactive. Please contact your administrator.");
+      resetCaptcha();
+      setLoading(false);
+      return;
+    }
+
+    if (prof.account_locked === true) {
+      await supabase.auth.signOut();
+
+      try {
+        localStorage.clear();
+        sessionStorage.clear();
+      } catch {
+        /* noop */
+      }
+
+      setError("Access denied. Your account has been locked. Please contact IT Technician.");
+      resetCaptcha();
+      setLoading(false);
+      return;
+    }
+
+    const path = ROLE_TO_PATH[prof.role as StaffRole];
+
+    if (!path) {
+      await supabase.auth.signOut();
+      setError("Your account role is not recognized.");
+      resetCaptcha();
+      setLoading(false);
+      return;
+    }
+
+    if (prof.first_login_completed === false) {
+      navigate("/first-time-password-change", { replace: true });
+      return;
+    }
+
+    navigate(path, { replace: true });
+  } catch (err) {
+    console.error("Login error:", err);
+    setError("Unable to sign in. Please try again.");
+    resetCaptcha();
+    setLoading(false);
+  }
+};
 
     if (signInError || !signInData.user) {
       setError(signInError?.message || "Invalid credentials. Please try again.");
