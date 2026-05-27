@@ -21,13 +21,12 @@ const StaffLogin = () => {
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string;
+  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
 
   useEffect(() => {
     if (authLoading) return;
@@ -55,7 +54,10 @@ const StaffLogin = () => {
     }
 
     const path = ROLE_TO_PATH[profile.role as StaffRole];
-    if (path) navigate(path, { replace: true });
+
+    if (path) {
+      navigate(path, { replace: true });
+    }
   }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
 
   useEffect(() => {
@@ -78,7 +80,7 @@ const StaffLogin = () => {
     setError(null);
 
     if (!recaptchaSiteKey) {
-      setError("reCAPTCHA site key is missing.");
+      setError("Missing VITE_RECAPTCHA_SITE_KEY. Please check your environment variable.");
       return;
     }
 
@@ -90,15 +92,19 @@ const StaffLogin = () => {
     setLoading(true);
 
     try {
-      // 1. Verify reCAPTCHA using your deployed Edge Function
+      console.log("Calling Edge Function: verify-recaptcha");
+      console.log("Captcha token exists:", !!captchaToken);
+
       const { data: captchaData, error: captchaError } = await supabase.functions.invoke("verify-recaptcha", {
         body: {
           token: captchaToken,
         },
       });
 
+      console.log("Captcha data:", captchaData);
+      console.log("Captcha error:", captchaError);
+
       if (captchaError) {
-        console.error("Captcha Edge Function error:", captchaError);
         setError(captchaError.message || "Failed to verify reCAPTCHA.");
         resetCaptcha();
         setLoading(false);
@@ -106,14 +112,12 @@ const StaffLogin = () => {
       }
 
       if (!captchaData?.success) {
-        console.error("Captcha verification failed:", captchaData);
         setError("reCAPTCHA verification failed. Please try again.");
         resetCaptcha();
         setLoading(false);
         return;
       }
 
-      // 2. Login normally with Supabase Auth
       const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -126,7 +130,6 @@ const StaffLogin = () => {
         return;
       }
 
-      // 3. Fetch staff profile
       const { data: prof, error: profErr } = await supabase
         .from("staff_profiles")
         .select("*")
@@ -180,11 +183,10 @@ const StaffLogin = () => {
         return;
       }
 
-      // 4. MFA branching
       const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
       const { data: factorsData } = await supabase.auth.mfa.listFactors();
 
-      const userHasVerifiedTotp = !!factorsData?.totp?.find((f) => (f.status as string) === "verified");
+      const userHasVerifiedTotp = !!factorsData?.totp?.find((factor) => (factor.status as string) === "verified");
 
       if (!userHasVerifiedTotp) {
         navigate("/mfa-setup", { replace: true });
@@ -248,6 +250,7 @@ const StaffLogin = () => {
 
             <div>
               <Label className="text-foreground">Password</Label>
+
               <div className="relative mt-1.5">
                 <Input
                   type={show ? "text" : "password"}
