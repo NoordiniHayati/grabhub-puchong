@@ -32,18 +32,7 @@ import {
   GMAIL_ERROR_EN,
 } from "@/utils/customerValidation";
 
-const RECAPTCHA_SITE_KEY = "6Lcaj_4sAAAAAAi0WF2V8Uj2ytx3Wow-4cmRlCIo";
-
-declare global {
-  interface Window {
-    grecaptcha?: {
-      render: (el: HTMLElement, opts: Record<string, unknown>) => number;
-      reset: (id?: number) => void;
-      getResponse: (id?: number) => string;
-    };
-    onRecaptchaLoad?: () => void;
-  }
-}
+import { RECAPTCHA_SITE_KEY } from "@/components/security/RecaptchaVerifier";
 
 type UserRole = "GrabCar" | "GrabFood" | "";
 type AccountStatus = "new" | "reactivation" | "";
