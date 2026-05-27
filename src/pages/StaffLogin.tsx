@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, ShieldCheck, Loader2 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -10,6 +10,18 @@ import { Logo } from "@/components/site/Logo";
 import { supabase, ROLE_TO_PATH, StaffRole } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
+const RECAPTCHA_SITE_KEY = "6Ldn5p4sAAAAAA5Mrjnt_mDjLfcsadxqwxFBIsGd";
+
+declare global {
+  interface Window {
+    grecaptcha?: {
+      render: (el: HTMLElement, opts: Record<string, unknown>) => number;
+      reset: (id?: number) => void;
+    };
+    onRecaptchaLoad?: () => void;
+  }
+}
+
 const StaffLogin = () => {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading, aal, hasVerifiedTotp } = useAuth();
@@ -18,8 +30,10 @@ const StaffLogin = () => {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const captchaRef = useRef<HTMLDivElement>(null);
+  const widgetIdRef = useRef<number | null>(null);
 
-  // Auto-redirect if already signed in with valid profile
   useEffect(() => {
     if (authLoading) return;
     if (!user || !profile) return;
@@ -28,7 +42,6 @@ const StaffLogin = () => {
       navigate("/first-time-password-change", { replace: true });
       return;
     }
-    // MFA gating
     if (hasVerifiedTotp === true && aal !== "aal2") {
       navigate("/mfa-verify", { replace: true });
       return;
@@ -45,7 +58,6 @@ const StaffLogin = () => {
     if (path) navigate(path, { replace: true });
   }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
 
-  // Show locked notice when redirected here due to lock
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("locked") === "1") {
@@ -55,51 +67,77 @@ const StaffLogin = () => {
     }
   }, []);
 
+  // Load and render reCAPTCHA
+  useEffect(() => {
+    const renderWidget = () => {
+      if (!window.grecaptcha || !captchaRef.current || widgetIdRef.current !== null) return;
+      try {
+        widgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
+          sitekey: RECAPTCHA_SITE_KEY,
+          callback: (token: string) => setCaptchaToken(token),
+          "expired-callback": () => setCaptchaToken(null),
+          "error-callback": () => setCaptchaToken(null),
+        });
+      } catch { /* noop */ }
+    };
+    if (window.grecaptcha) {
+      renderWidget();
+    } else {
+      window.onRecaptchaLoad = renderWidget;
+      const existing = document.querySelector('script[data-recaptcha]');
+      if (!existing) {
+        const s = document.createElement("script");
+        s.src = "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit";
+        s.async = true;
+        s.defer = true;
+        s.setAttribute("data-recaptcha", "true");
+        document.head.appendChild(s);
+      }
+    }
+  }, []);
+
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    try { window.grecaptcha?.reset(widgetIdRef.current ?? undefined); } catch { /* noop */ }
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    if (!captchaToken) {
+      setError("Please complete the reCAPTCHA verification.");
+      return;
+    }
     setLoading(true);
 
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
+    const { data: result, error: fnErr } = await supabase.functions.invoke("staff-login-with-recaptcha", {
+      body: { email: email.trim(), password, recaptchaToken: captchaToken },
     });
 
-    if (signInError || !signInData.user) {
-      setError(signInError?.message || "Invalid credentials. Please try again.");
+    if (fnErr || !result || (result as { error?: string }).error) {
+      setError((result as { error?: string })?.error || fnErr?.message || "Invalid credentials. Please try again.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
 
-    const { data: prof, error: profErr } = await supabase
-      .from("staff_profiles")
-      .select("*")
-      .eq("id", signInData.user.id)
-      .maybeSingle();
+    const { session, profile: prof } = result as { session: { access_token: string; refresh_token: string }; profile: { role: StaffRole; first_login_completed?: boolean; account_locked?: boolean } };
 
-    if (profErr || !prof) {
-      await supabase.auth.signOut();
-      setError("Access denied. No staff profile found for this account.");
-      setLoading(false);
-      return;
-    }
-
-    if (prof.status !== "active") {
-      await supabase.auth.signOut();
-      setError("Your account is inactive. Please contact your administrator.");
+    const { error: setErr } = await supabase.auth.setSession({
+      access_token: session.access_token,
+      refresh_token: session.refresh_token,
+    });
+    if (setErr) {
+      setError(setErr.message);
+      resetCaptcha();
       setLoading(false);
       return;
     }
 
     if (prof.account_locked === true) {
       await supabase.auth.signOut();
-      try {
-        localStorage.clear();
-        sessionStorage.clear();
-      } catch {
-        /* noop */
-      }
       setError("Access denied. Your account has been locked. Please contact IT Technician.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
@@ -108,6 +146,7 @@ const StaffLogin = () => {
     if (!path) {
       await supabase.auth.signOut();
       setError("Your account role is not recognized.");
+      resetCaptcha();
       setLoading(false);
       return;
     }
@@ -117,21 +156,18 @@ const StaffLogin = () => {
       return;
     }
 
-    // MFA branching
     const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
     const { data: factorsData } = await supabase.auth.mfa.listFactors();
-    const hasVerifiedTotp = !!factorsData?.totp?.find((f) => (f.status as string) === "verified");
+    const hasVerifiedTotpLocal = !!factorsData?.totp?.find((f) => (f.status as string) === "verified");
 
-    if (!hasVerifiedTotp) {
+    if (!hasVerifiedTotpLocal) {
       navigate("/mfa-setup", { replace: true });
       return;
     }
-
     if (aalData?.currentLevel !== "aal2") {
       navigate("/mfa-verify", { replace: true });
       return;
     }
-
     navigate(path, { replace: true });
   };
 
@@ -194,7 +230,11 @@ const StaffLogin = () => {
                 Forgot password?
               </button>
             </div>
-            <Button type="submit" disabled={loading} className="gradient-brand hover:opacity-95 shadow-brand w-full h-11 font-semibold">
+            <div>
+              <Label className="text-foreground">Verification <span className="text-destructive">*</span></Label>
+              <div ref={captchaRef} className="mt-2" />
+            </div>
+            <Button type="submit" disabled={loading || !captchaToken} className="gradient-brand hover:opacity-95 shadow-brand w-full h-11 font-semibold disabled:opacity-50">
               {loading ? <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…</> : "Sign in securely"}
             </Button>
           </form>
