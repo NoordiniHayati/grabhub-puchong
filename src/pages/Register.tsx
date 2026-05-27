@@ -2,16 +2,27 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Car, Bike, MapPin, RefreshCw, UserPlus, ChevronLeft, ChevronRight,
-  Check, AlertCircle, Loader2, ShieldCheck, XCircle, Footprints, Ban, Info,
+  Car,
+  Bike,
+  MapPin,
+  RefreshCw,
+  UserPlus,
+  ChevronLeft,
+  ChevronRight,
+  Check,
+  AlertCircle,
+  Loader2,
+  ShieldCheck,
+  XCircle,
+  Footprints,
+  Ban,
+  Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
-import {
-  Select, SelectContent, SelectItem, SelectTrigger, SelectValue,
-} from "@/components/ui/select";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Logo } from "@/components/site/Logo";
 import { supabase } from "@/lib/supabase";
 import { useToast } from "@/hooks/use-toast";
@@ -48,9 +59,22 @@ const STEPS = [
 ];
 
 const MALAYSIAN_STATES = [
-  "Johor", "Kedah", "Kelantan", "Melaka", "Negeri Sembilan", "Pahang",
-  "Perak", "Perlis", "Pulau Pinang", "Sabah", "Sarawak", "Selangor",
-  "Terengganu", "Kuala Lumpur", "Labuan", "Putrajaya",
+  "Johor",
+  "Kedah",
+  "Kelantan",
+  "Melaka",
+  "Negeri Sembilan",
+  "Pahang",
+  "Perak",
+  "Perlis",
+  "Pulau Pinang",
+  "Sabah",
+  "Sarawak",
+  "Selangor",
+  "Terengganu",
+  "Kuala Lumpur",
+  "Labuan",
+  "Putrajaya",
 ];
 
 const GRABCAR_LICENSES = [
@@ -107,36 +131,68 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
 
   useEffect(() => {
     if (step !== total) return;
+
     const renderWidget = () => {
-      if (!window.grecaptcha || !captchaRef.current || widgetIdRef.current !== null) return;
+      if (!RECAPTCHA_SITE_KEY) {
+        console.error("Missing RECAPTCHA_SITE_KEY");
+        return;
+      }
+
+      if (!captchaRef.current) {
+        console.error("captchaRef not ready");
+        return;
+      }
+
+      if (!window.grecaptcha?.render) {
+        setTimeout(renderWidget, 300);
+        return;
+      }
+
+      if (widgetIdRef.current !== null) return;
+
       try {
         widgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
           sitekey: RECAPTCHA_SITE_KEY,
-          callback: (token: string) => setCaptchaToken(token),
-          "expired-callback": () => setCaptchaToken(null),
-          "error-callback": () => setCaptchaToken(null),
+          callback: (token: string) => {
+            console.log("Registration captcha token:", token);
+            setCaptchaToken(token);
+          },
+          "expired-callback": () => {
+            setCaptchaToken(null);
+          },
+          "error-callback": () => {
+            console.error("Registration reCAPTCHA error");
+            setCaptchaToken(null);
+          },
         });
-      } catch { /* already rendered */ }
-    };
-    if (window.grecaptcha) {
-      renderWidget();
-    } else {
-      window.onRecaptchaLoad = renderWidget;
-      const existing = document.querySelector('script[data-recaptcha]');
-      if (!existing) {
-        const s = document.createElement("script");
-        s.src = "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit";
-        s.async = true;
-        s.defer = true;
-        s.setAttribute("data-recaptcha", "true");
-        document.head.appendChild(s);
+      } catch (err) {
+        console.error("Failed to render registration reCAPTCHA:", err);
       }
+    };
+
+    window.onRecaptchaLoad = renderWidget;
+
+    const existing = document.querySelector("script[data-recaptcha]");
+
+    if (!existing) {
+      const script = document.createElement("script");
+      script.src = "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit";
+      script.async = true;
+      script.defer = true;
+      script.setAttribute("data-recaptcha", "true");
+      document.head.appendChild(script);
+    } else {
+      renderWidget();
     }
   }, [step, total]);
 
   const resetCaptcha = () => {
     setCaptchaToken(null);
-    try { window.grecaptcha?.reset(widgetIdRef.current ?? undefined); } catch { /* noop */ }
+    try {
+      window.grecaptcha?.reset(widgetIdRef.current ?? undefined);
+    } catch {
+      /* noop */
+    }
   };
 
   const back = () => setStep((s) => Math.max(1, s - 1));
@@ -188,16 +244,19 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
       return;
     }
     if (!captchaToken) {
-      toast({ title: "Please complete the reCAPTCHA", description: "Verify you're not a robot to submit.", variant: "destructive" });
+      toast({
+        title: "Please complete the reCAPTCHA",
+        description: "Verify you're not a robot to submit.",
+        variant: "destructive",
+      });
       return;
     }
     setSubmitting(true);
 
     {
-      const { data: capData, error: capErr } = await supabase.functions.invoke(
-        "verify-recaptcha",
-        { body: { token: captchaToken } },
-      );
+      const { data: capData, error: capErr } = await supabase.functions.invoke("verify-recaptcha", {
+        body: { token: captchaToken },
+      });
       if (capErr || !capData || (capData as { success?: boolean }).success !== true) {
         toast({ title: "Captcha verification failed", description: "Please try again.", variant: "destructive" });
         resetCaptcha();
@@ -232,9 +291,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
       payload.psv_license_status = psv === "have_psv" ? "have_psv" : "no_psv";
       payload.has_car = carAvailable === "Yes";
       payload.car_model = carAvailable === "Yes" ? carModel.trim() || null : null;
-      payload.car_year = carAvailable === "Yes" && carYear.trim()
-        ? Number(carYear) || carYear.trim()
-        : null;
+      payload.car_year = carAvailable === "Yes" && carYear.trim() ? Number(carYear) || carYear.trim() : null;
       payload.vehicle_type = "Car";
       payload.vehicle_model = carAvailable === "Yes" ? carModel.trim() || null : null;
     } else {
@@ -327,15 +384,17 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                       completed
                         ? "bg-brand border-brand text-black shadow-[0_0_18px_hsl(var(--brand)/0.6)]"
                         : active
-                        ? "bg-brand/15 border-brand text-brand shadow-[0_0_18px_hsl(var(--brand)/0.45)]"
-                        : "bg-white/[0.03] border-white/15 text-white/30"
+                          ? "bg-brand/15 border-brand text-brand shadow-[0_0_18px_hsl(var(--brand)/0.45)]"
+                          : "bg-white/[0.03] border-white/15 text-white/30"
                     }`}
                   >
                     <Check className="w-5 h-5" strokeWidth={3} />
                   </motion.div>
-                  <div className={`mt-2 text-[10px] md:text-xs text-center uppercase tracking-wider leading-tight ${
-                    active ? "text-white font-semibold" : completed ? "text-white/70" : "text-white/35"
-                  }`}>
+                  <div
+                    className={`mt-2 text-[10px] md:text-xs text-center uppercase tracking-wider leading-tight ${
+                      active ? "text-white font-semibold" : completed ? "text-white/70" : "text-white/35"
+                    }`}
+                  >
                     {s.long}
                   </div>
                 </li>
@@ -362,17 +421,20 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
               >
                 {step === 1 && (
                   <Step1Personal
-                    fullName={fullName} setFullName={setFullName}
-                    icNumber={icNumber} setIcNumber={setIcNumber}
-                    phone={phone} setPhone={setPhone}
-                    email={email} setEmail={setEmail}
-                    stateVal={stateVal} setStateVal={setStateVal}
+                    fullName={fullName}
+                    setFullName={setFullName}
+                    icNumber={icNumber}
+                    setIcNumber={setIcNumber}
+                    phone={phone}
+                    setPhone={setPhone}
+                    email={email}
+                    setEmail={setEmail}
+                    stateVal={stateVal}
+                    setStateVal={setStateVal}
                   />
                 )}
 
-                {step === 2 && (
-                  <Step2Role userRole={userRole} selectRole={selectRole} />
-                )}
+                {step === 2 && <Step2Role userRole={userRole} selectRole={selectRole} />}
 
                 {step === 3 && (
                   <Step3Location
@@ -383,19 +445,18 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                 )}
 
                 {step === 4 && (
-                  <Step4Account
-                    userRole={userRole}
-                    accountStatus={accountStatus}
-                    setAccountStatus={setAccountStatus}
-                  />
+                  <Step4Account userRole={userRole} accountStatus={accountStatus} setAccountStatus={setAccountStatus} />
                 )}
 
                 {step === 5 && (
                   <Step5Eligibility
                     userRole={userRole}
-                    blueIc={blueIc} setBlueIc={setBlueIc}
-                    licenseType={licenseType} setLicenseType={setLicenseType}
-                    criminal={criminal} setCriminal={setCriminal}
+                    blueIc={blueIc}
+                    setBlueIc={setBlueIc}
+                    licenseType={licenseType}
+                    setLicenseType={setLicenseType}
+                    criminal={criminal}
+                    setCriminal={setCriminal}
                     showWarning={eligibilityHasWarning}
                   />
                 )}
@@ -403,13 +464,19 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                 {step === 6 && (
                   <Step6Vehicle
                     userRole={userRole}
-                    psv={psv} setPsv={setPsv}
-                    carAvailable={carAvailable} setCarAvailable={setCarAvailable}
-                    carModel={carModel} setCarModel={setCarModel}
-                    carYear={carYear} setCarYear={setCarYear}
+                    psv={psv}
+                    setPsv={setPsv}
+                    carAvailable={carAvailable}
+                    setCarAvailable={setCarAvailable}
+                    carModel={carModel}
+                    setCarModel={setCarModel}
+                    carYear={carYear}
+                    setCarYear={setCarYear}
                     carYearValid={carYearValid}
-                    hasMotor={hasMotor} setHasMotor={setHasMotor}
-                    motorDetails={motorDetails} setMotorDetails={setMotorDetails}
+                    hasMotor={hasMotor}
+                    setHasMotor={setHasMotor}
+                    motorDetails={motorDetails}
+                    setMotorDetails={setMotorDetails}
                     captchaRef={captchaRef}
                   />
                 )}
@@ -459,9 +526,13 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                 className="h-12 px-6 rounded-full bg-brand text-black hover:bg-brand-glow disabled:opacity-40 font-semibold shadow-[0_0_18px_hsl(var(--brand)/0.4)]"
               >
                 {submitting ? (
-                  <><Loader2 className="w-4 h-4 mr-1 animate-spin" /> Submitting…</>
+                  <>
+                    <Loader2 className="w-4 h-4 mr-1 animate-spin" /> Submitting…
+                  </>
                 ) : (
-                  <>SUBMIT APPLICATION <Check className="w-4 h-4 ml-1" /></>
+                  <>
+                    SUBMIT APPLICATION <Check className="w-4 h-4 ml-1" />
+                  </>
                 )}
               </Button>
             )}
@@ -491,13 +562,19 @@ const inputCls =
   "mt-2 h-12 rounded-xl bg-slate-100/70 border border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-brand focus-visible:ring-2 focus-visible:border-brand";
 
 function Step1Personal(props: {
-  fullName: string; setFullName: (v: string) => void;
-  icNumber: string; setIcNumber: (v: string) => void;
-  phone: string; setPhone: (v: string) => void;
-  email: string; setEmail: (v: string) => void;
-  stateVal: string; setStateVal: (v: string) => void;
+  fullName: string;
+  setFullName: (v: string) => void;
+  icNumber: string;
+  setIcNumber: (v: string) => void;
+  phone: string;
+  setPhone: (v: string) => void;
+  email: string;
+  setEmail: (v: string) => void;
+  stateVal: string;
+  setStateVal: (v: string) => void;
 }) {
-  const { fullName, setFullName, icNumber, setIcNumber, phone, setPhone, email, setEmail, stateVal, setStateVal } = props;
+  const { fullName, setFullName, icNumber, setIcNumber, phone, setPhone, email, setEmail, stateVal, setStateVal } =
+    props;
   return (
     <div className="space-y-6">
       <SectionHeading
@@ -515,7 +592,9 @@ function Step1Personal(props: {
           maxLength={100}
         />
         <p className={`text-xs mt-1.5 ${fullName && !isValidFullName(fullName) ? "text-red-600" : "text-slate-500"}`}>
-          {fullName && !isValidFullName(fullName) ? FULL_NAME_ERROR_EN : "Name will be automatically converted to uppercase"}
+          {fullName && !isValidFullName(fullName)
+            ? FULL_NAME_ERROR_EN
+            : "Name will be automatically converted to uppercase"}
         </p>
       </div>
 
@@ -582,7 +661,9 @@ function Step1Personal(props: {
             </SelectTrigger>
             <SelectContent>
               {MALAYSIAN_STATES.map((s) => (
-                <SelectItem key={s} value={s}>{s}</SelectItem>
+                <SelectItem key={s} value={s}>
+                  {s}
+                </SelectItem>
               ))}
             </SelectContent>
           </Select>
@@ -595,11 +676,15 @@ function Step1Personal(props: {
 function Step2Role({ userRole, selectRole }: { userRole: UserRole; selectRole: (r: UserRole) => void }) {
   const options = [
     {
-      v: "GrabCar" as const, icon: Car, t: "GRABCAR DRIVER",
+      v: "GrabCar" as const,
+      icon: Car,
+      t: "GRABCAR DRIVER",
       d: "Earn income by driving passengers using your own or someone else's car.",
     },
     {
-      v: "GrabFood" as const, icon: Bike, t: "GRABFOOD RIDER",
+      v: "GrabFood" as const,
+      icon: Bike,
+      t: "GRABFOOD RIDER",
       d: "Earn income by delivering food. Only Klang Valley is supported in this hub.",
     },
   ];
@@ -647,7 +732,8 @@ function Step3Location(props: {
     { v: "Klang Valley" },
     {
       v: "Outside Klang Valley",
-      helper: "Apply at Grab Hub Puchong for Klang Valley only. Complete 30 trips in KL/Selangor first before operating outside Klang Valley",
+      helper:
+        "Apply at Grab Hub Puchong for Klang Valley only. Complete 30 trips in KL/Selangor first before operating outside Klang Valley",
     },
     { v: "Sabah & Sarawak", helper: "Please register at hub Sabah & Sarawak", danger: true },
   ];
@@ -670,18 +756,20 @@ function Step3Location(props: {
                 disabled
                   ? "bg-slate-200 text-slate-500 ring-slate-300 cursor-not-allowed"
                   : selected
-                  ? "bg-[#0e1f17] text-white ring-brand shadow-[0_0_0_4px_hsl(var(--brand)/0.25),0_0_30px_hsl(var(--brand)/0.4)]"
-                  : "bg-[#0e1f17] text-white ring-brand/50 hover:ring-brand"
+                    ? "bg-[#0e1f17] text-white ring-brand shadow-[0_0_0_4px_hsl(var(--brand)/0.25),0_0_30px_hsl(var(--brand)/0.4)]"
+                    : "bg-[#0e1f17] text-white ring-brand/50 hover:ring-brand"
               }`}
             >
               {disabled ? (
-                o.danger ? <Ban className="w-12 h-12 text-red-500" strokeWidth={2} /> : <Info className="w-12 h-12 text-red-500" strokeWidth={2} />
+                o.danger ? (
+                  <Ban className="w-12 h-12 text-red-500" strokeWidth={2} />
+                ) : (
+                  <Info className="w-12 h-12 text-red-500" strokeWidth={2} />
+                )
               ) : (
                 <MapPin className="w-12 h-12 text-brand" strokeWidth={2} />
               )}
-              <div className="font-display font-extrabold text-xl md:text-2xl mt-4 uppercase leading-tight">
-                {o.v}
-              </div>
+              <div className="font-display font-extrabold text-xl md:text-2xl mt-4 uppercase leading-tight">{o.v}</div>
               {disabled && o.helper && (
                 <p className="text-xs text-slate-600 mt-3 leading-snug max-w-[200px]">{o.helper}</p>
               )}
@@ -721,9 +809,11 @@ function Step4Account(props: {
             <div className="font-display font-extrabold text-2xl">NEW REGISTRATION</div>
             <p className="text-sm text-white/80 mt-1">I am registering with Grab for the first time.</p>
           </div>
-          <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
-            accountStatus === "new" ? "border-brand bg-brand text-black" : "border-white/30"
-          }`}>
+          <div
+            className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+              accountStatus === "new" ? "border-brand bg-brand text-black" : "border-white/30"
+            }`}
+          >
             {accountStatus === "new" && <Check className="w-4 h-4" strokeWidth={3} />}
           </div>
         </motion.button>
@@ -733,7 +823,9 @@ function Step4Account(props: {
             <Ban className="w-12 h-12 text-red-500 shrink-0" strokeWidth={2} />
             <div className="flex-1">
               <div className="font-display font-extrabold text-2xl">REACTIVATION NOT SUPPORTED</div>
-              <p className="text-sm mt-1">Reactivation not supported here. Please use the Grab Driver App or visit Grab HQ.</p>
+              <p className="text-sm mt-1">
+                Reactivation not supported here. Please use the Grab Driver App or visit Grab HQ.
+              </p>
             </div>
           </div>
         ) : (
@@ -753,9 +845,11 @@ function Step4Account(props: {
               <div className="font-display font-extrabold text-2xl">REACTIVATION</div>
               <p className="text-sm text-white/80 mt-1">I had a Grab account before and want to reactivate it.</p>
             </div>
-            <div className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
-              accountStatus === "reactivation" ? "border-brand bg-brand text-black" : "border-white/30"
-            }`}>
+            <div
+              className={`w-7 h-7 rounded-full border-2 flex items-center justify-center ${
+                accountStatus === "reactivation" ? "border-brand bg-brand text-black" : "border-white/30"
+              }`}
+            >
               {accountStatus === "reactivation" && <Check className="w-4 h-4" strokeWidth={3} />}
             </div>
           </motion.button>
@@ -767,9 +861,12 @@ function Step4Account(props: {
 
 function Step5Eligibility(props: {
   userRole: UserRole;
-  blueIc: "" | "Yes" | "No"; setBlueIc: (v: "Yes" | "No") => void;
-  licenseType: string; setLicenseType: (v: string) => void;
-  criminal: "" | "clean" | "has_record"; setCriminal: (v: "clean" | "has_record") => void;
+  blueIc: "" | "Yes" | "No";
+  setBlueIc: (v: "Yes" | "No") => void;
+  licenseType: string;
+  setLicenseType: (v: string) => void;
+  criminal: "" | "clean" | "has_record";
+  setCriminal: (v: "clean" | "has_record") => void;
   showWarning: boolean;
 }) {
   const { userRole, blueIc, setBlueIc, licenseType, setLicenseType, criminal, setCriminal, showWarning } = props;
@@ -783,11 +880,7 @@ function Step5Eligibility(props: {
 
       <div>
         <div className="font-bold text-slate-900">Are you a Malaysian citizen with a Blue IC?</div>
-        <RadioGroup
-          className="flex gap-8 mt-3"
-          value={blueIc}
-          onValueChange={(v) => setBlueIc(v as "Yes" | "No")}
-        >
+        <RadioGroup className="flex gap-8 mt-3" value={blueIc} onValueChange={(v) => setBlueIc(v as "Yes" | "No")}>
           {(["Yes", "No"] as const).map((o) => (
             <label key={o} className="flex items-center gap-2 cursor-pointer text-slate-800 font-medium">
               <RadioGroupItem value={o} className="border-brand text-brand" /> {o}
@@ -837,9 +930,7 @@ function Step5Eligibility(props: {
       {showWarning && blueIc === "Yes" && (
         <div className="p-4 rounded-xl border border-amber-300 bg-amber-50 flex items-start gap-3">
           <ShieldCheck className="w-5 h-5 text-amber-600 mt-0.5 shrink-0" />
-          <div className="text-sm text-amber-800">
-            You may not be eligible. Our team will review your application.
-          </div>
+          <div className="text-sm text-amber-800">You may not be eligible. Our team will review your application.</div>
         </div>
       )}
     </div>
@@ -848,18 +939,37 @@ function Step5Eligibility(props: {
 
 function Step6Vehicle(props: {
   userRole: UserRole;
-  psv: "" | "have_psv" | "no_psv"; setPsv: (v: "have_psv" | "no_psv") => void;
-  carAvailable: "" | "Yes" | "No"; setCarAvailable: (v: "Yes" | "No") => void;
-  carModel: string; setCarModel: (v: string) => void;
-  carYear: string; setCarYear: (v: string) => void;
+  psv: "" | "have_psv" | "no_psv";
+  setPsv: (v: "have_psv" | "no_psv") => void;
+  carAvailable: "" | "Yes" | "No";
+  setCarAvailable: (v: "Yes" | "No") => void;
+  carModel: string;
+  setCarModel: (v: string) => void;
+  carYear: string;
+  setCarYear: (v: string) => void;
   carYearValid: boolean;
-  hasMotor: "" | "Yes" | "No"; setHasMotor: (v: "Yes" | "No") => void;
-  motorDetails: string; setMotorDetails: (v: string) => void;
+  hasMotor: "" | "Yes" | "No";
+  setHasMotor: (v: "Yes" | "No") => void;
+  motorDetails: string;
+  setMotorDetails: (v: string) => void;
   captchaRef: React.RefObject<HTMLDivElement>;
 }) {
   const {
-    userRole, psv, setPsv, carAvailable, setCarAvailable, carModel, setCarModel,
-    carYear, setCarYear, carYearValid, hasMotor, setHasMotor, motorDetails, setMotorDetails, captchaRef,
+    userRole,
+    psv,
+    setPsv,
+    carAvailable,
+    setCarAvailable,
+    carModel,
+    setCarModel,
+    carYear,
+    setCarYear,
+    carYearValid,
+    hasMotor,
+    setHasMotor,
+    motorDetails,
+    setMotorDetails,
+    captchaRef,
   } = props;
 
   return (
@@ -907,8 +1017,12 @@ function Step6Vehicle(props: {
             <div className="grid md:grid-cols-2 gap-5">
               <div>
                 <FieldLabel>Car Model</FieldLabel>
-                <Input className={inputCls} placeholder="e.g. Myvi, Saga, Wira"
-                  value={carModel} onChange={(e) => setCarModel(e.target.value)} />
+                <Input
+                  className={inputCls}
+                  placeholder="e.g. Myvi, Saga, Wira"
+                  value={carModel}
+                  onChange={(e) => setCarModel(e.target.value)}
+                />
               </div>
               <div>
                 <FieldLabel>Year of Manufacture / Purchase</FieldLabel>
@@ -922,7 +1036,9 @@ function Step6Vehicle(props: {
                   onChange={(e) => setCarYear(e.target.value.replace(/\D/g, "").slice(0, 4))}
                 />
                 {carYear && !carYearValid && (
-                  <p className="text-xs mt-1.5 text-red-600">Enter a valid 4-digit year between 1990 and {new Date().getFullYear()}.</p>
+                  <p className="text-xs mt-1.5 text-red-600">
+                    Enter a valid 4-digit year between 1990 and {new Date().getFullYear()}.
+                  </p>
                 )}
               </div>
             </div>
@@ -949,24 +1065,28 @@ function Step6Vehicle(props: {
           {hasMotor === "Yes" && (
             <div>
               <FieldLabel>Motorcycle details (model, cc, year) — optional</FieldLabel>
-              <Input className={inputCls} placeholder="e.g. Wave, 150cc, 2024"
-                value={motorDetails} onChange={(e) => setMotorDetails(e.target.value)} />
+              <Input
+                className={inputCls}
+                placeholder="e.g. Wave, 150cc, 2024"
+                value={motorDetails}
+                onChange={(e) => setMotorDetails(e.target.value)}
+              />
             </div>
           )}
 
           {hasMotor === "No" && (
             <div className="p-4 rounded-xl border border-red-200 bg-red-50 flex items-start gap-3">
               <XCircle className="w-5 h-5 text-red-600 mt-0.5 shrink-0" />
-              <div className="text-sm text-red-700">
-                You need to have a motorcycle to apply as a GrabFood Rider.
-              </div>
+              <div className="text-sm text-red-700">You need to have a motorcycle to apply as a GrabFood Rider.</div>
             </div>
           )}
         </>
       )}
 
       <div className="pt-2">
-        <FieldLabel>Verification <span className="text-red-600">*</span></FieldLabel>
+        <FieldLabel>
+          Verification <span className="text-red-600">*</span>
+        </FieldLabel>
         <div ref={captchaRef} className="mt-2" />
         <p className="text-xs text-slate-500 mt-2">Please complete the reCAPTCHA to submit your registration.</p>
       </div>
