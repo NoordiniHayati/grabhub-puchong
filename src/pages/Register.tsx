@@ -462,7 +462,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
               <Button
                 type="button"
                 onClick={submit}
-                disabled={submitting || !canNext || !captchaToken}
+                disabled={submitting || !canNext}
                 className="h-12 px-6 rounded-full bg-brand text-black hover:bg-brand-glow disabled:opacity-40 font-semibold shadow-[0_0_18px_hsl(var(--brand)/0.4)]"
               >
                 {submitting ? (
@@ -975,7 +975,7 @@ function Step6Vehicle(props: {
       <div className="pt-2">
         <FieldLabel>Verification</FieldLabel>
         <div ref={captchaRef} className="mt-2" />
-        <p className="text-xs text-slate-500 mt-2">Please complete the reCAPTCHA to submit your registration.</p>
+        <p className="text-xs text-slate-500 mt-2">reCAPTCHA is optional for now. You may submit without it.</p>
       </div>
     </div>
   );
