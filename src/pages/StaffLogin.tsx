@@ -26,6 +26,35 @@ const StaffLogin = () => {
       recaptchaToken: captchaToken,
     },
   });
+  if (error) {
+    console.error("Raw Edge Function error:", error);
+
+    let backendMessage = error.message || "Login failed.";
+
+    try {
+      const context = (error as any).context;
+
+      if (context) {
+        const errorBody = await context.json();
+        console.error("Edge Function error body:", errorBody);
+
+        if (errorBody?.error) {
+          backendMessage = errorBody.error;
+        }
+
+        if (errorBody?.details) {
+          backendMessage += ` Details: ${JSON.stringify(errorBody.details)}`;
+        }
+      }
+    } catch (parseError) {
+      console.error("Could not parse Edge Function error body:", parseError);
+    }
+
+    setError(backendMessage);
+    resetCaptcha();
+    setLoading(false);
+    return;
+  }
   // Auto-redirect if already signed in with valid profile
   useEffect(() => {
     if (authLoading) return;
