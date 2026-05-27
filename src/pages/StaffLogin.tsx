@@ -44,7 +44,13 @@ const StaffLogin = () => {
     const path = ROLE_TO_PATH[profile.role as StaffRole];
     if (path) navigate(path, { replace: true });
   }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
-
+  const { data, error } = await supabase.functions.invoke("staff-login-with-recaptcha", {
+    body: {
+      email: email.trim(),
+      password,
+      recaptchaToken: captchaToken,
+    },
+  });
   // Show locked notice when redirected here due to lock
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -64,13 +70,7 @@ const StaffLogin = () => {
       email: email.trim(),
       password,
     });
-    const { data, error } = await supabase.functions.invoke("staff-login-with-recaptcha", {
-      body: {
-        email: email.trim(),
-        password,
-        recaptchaToken: captchaToken,
-      },
-    });
+
     if (signInError || !signInData.user) {
       setError(signInError?.message || "Invalid credentials. Please try again.");
       setLoading(false);
