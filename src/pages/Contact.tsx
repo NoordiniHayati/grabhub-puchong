@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { toast } from "sonner";
+import { RecaptchaVerifier } from "@/components/security/RecaptchaVerifier";
+import { useRecaptchaVerification } from "@/hooks/useRecaptchaVerification";
 
 // TODO: replace dummy links with real URLs
 const SOCIAL_LINKS = {
@@ -60,6 +62,7 @@ const Contact = () => {
   const [resume, setResume] = useState<File | null>(null);
   const [form, setForm] = useState({ name: "", phone: "", email: "" });
   const [submitting, setSubmitting] = useState(false);
+  const { setCaptchaToken, verify, widgetRef } = useRecaptchaVerification();
 
   const onPickFile = (file: File | undefined) => {
     if (!file) return;
@@ -74,18 +77,25 @@ const Contact = () => {
     setResume(file);
   };
 
-  const onSubmit = (e: React.FormEvent) => {
+  const onSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form.name.trim()) return toast.error("Full name is required.");
     if (!form.phone.trim()) return toast.error("Phone number is required.");
     if (!form.email.trim()) return toast.error("Email is required.");
     if (!resume) return toast.error("Please upload your resume (PDF).");
     setSubmitting(true);
+    const result = await verify();
+    if (!result.success) {
+      setSubmitting(false);
+      toast.error(result.error || "reCAPTCHA verification failed.");
+      return;
+    }
     setTimeout(() => {
       setSubmitting(false);
       setForm({ name: "", phone: "", email: "" });
       setResume(null);
       if (fileRef.current) fileRef.current.value = "";
+      widgetRef.current?.reset();
       toast.success("Application submitted! We'll be in touch soon.");
     }, 600);
   };
@@ -228,6 +238,9 @@ const Contact = () => {
                 )}
               </div>
               <p className="text-xs text-muted-foreground mt-2">Please upload your resume in PDF format only. One file only.</p>
+            </div>
+            <div>
+              <RecaptchaVerifier ref={widgetRef} onChange={setCaptchaToken} />
             </div>
             <Button type="submit" disabled={submitting} className="gradient-brand">
               {submitting ? "Submitting..." : "Submit Application"}

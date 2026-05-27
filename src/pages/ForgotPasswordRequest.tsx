@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
 import { supabase } from "@/lib/supabase";
+import { RecaptchaVerifier } from "@/components/security/RecaptchaVerifier";
+import { useRecaptchaVerification } from "@/hooks/useRecaptchaVerification";
 
 const ForgotPasswordRequest = () => {
   const navigate = useNavigate();
@@ -14,6 +16,7 @@ const ForgotPasswordRequest = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
+  const { setCaptchaToken, verify, widgetRef } = useRecaptchaVerification();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -27,6 +30,12 @@ const ForgotPasswordRequest = () => {
     }
 
     setLoading(true);
+    const cap = await verify();
+    if (!cap.success) {
+      setError(cap.error || "reCAPTCHA verification failed.");
+      setLoading(false);
+      return;
+    }
     try {
       const { data, error: fnErr } = await supabase.functions.invoke(
         "request-password-reset",
@@ -119,6 +128,8 @@ const ForgotPasswordRequest = () => {
                 Your request will be reviewed by management. You will receive a temporary password
                 from the team.
               </p>
+
+              <RecaptchaVerifier ref={widgetRef} onChange={setCaptchaToken} />
 
               <Button type="submit" disabled={loading} className="gradient-brand w-full">
                 {loading ? (

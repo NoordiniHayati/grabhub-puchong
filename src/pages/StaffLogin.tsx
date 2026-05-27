@@ -10,18 +10,7 @@ import { Logo } from "@/components/site/Logo";
 import { supabase, ROLE_TO_PATH, StaffRole } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
 
-const RECAPTCHA_SITE_KEY = "6Lcaj_4sAAAAAAi0WF2V8Uj2ytx3Wow-4cmRlCIo";
-
-declare global {
-  interface Window {
-    grecaptcha?: {
-      render: (el: HTMLElement, opts: Record<string, unknown>) => number;
-      reset: (id?: number) => void;
-      getResponse: (id?: number) => string;
-    };
-    onRecaptchaLoad?: () => void;
-  }
-}
+import { RECAPTCHA_SITE_KEY } from "@/components/security/RecaptchaVerifier";
 
 const StaffLogin = () => {
   const navigate = useNavigate();
