@@ -1083,13 +1083,18 @@ function Step6Vehicle(props: {
         </>
       )}
 
-      <div className="pt-2">
-        <FieldLabel>
-          Verification <span className="text-red-600">*</span>
-        </FieldLabel>
-        <div ref={captchaRef} className="mt-2" />
-        <p className="text-xs text-slate-500 mt-2">Please complete the reCAPTCHA to submit your registration.</p>
-      </div>
-    </div>
+<div className="pt-2">
+  <FieldLabel>
+    Verification <span className="text-red-600">*</span>
+  </FieldLabel>
+
+  <p className="text-xs text-slate-500 mt-2">
+    Please complete the reCAPTCHA to submit your registration.
+  </p>
+
+  <div className="mt-4 min-h-[90px] flex items-start">
+    <div ref={captchaRef} />
+  </div>
+</div>
   );
 }
