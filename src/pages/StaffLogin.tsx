@@ -1,6 +1,8 @@
 import { Link, useNavigate } from "react-router-dom";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Eye, EyeOff, ShieldCheck, Loader2 } from "lucide-react";
+import ReCAPTCHA from "react-google-recaptcha";
+
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -13,30 +15,71 @@ import { useAuth } from "@/context/AuthContext";
 const StaffLogin = () => {
   const navigate = useNavigate();
   const { user, profile, loading: authLoading, aal, hasVerifiedTotp } = useAuth();
+
+  const recaptchaRef = useRef<ReCAPTCHA>(null);
+
   const [show, setShow] = useState(false);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const { data, error } = await supabase.functions.invoke("staff-login-with-recaptcha", {
-    body: {
-      email: email.trim(),
-      password,
-      recaptchaToken: captchaToken,
-    },
-  });
-  if (error) {
-    console.error("Raw Edge Function error:", error);
+  const recaptchaSiteKey = import.meta.env.VITE_RECAPTCHA_SITE_KEY as string | undefined;
 
-    let backendMessage = error.message || "Login failed.";
+  useEffect(() => {
+    if (authLoading) return;
+    if (!user || !profile) return;
+    if (profile.status !== "active" || profile.account_locked === true) return;
+
+    if (profile.first_login_completed === false) {
+      navigate("/first-time-password-change", { replace: true });
+      return;
+    }
+
+    if (hasVerifiedTotp === true && aal !== "aal2") {
+      navigate("/mfa-verify", { replace: true });
+      return;
+    }
+
+    if (hasVerifiedTotp === false && aal !== "aal2") {
+      navigate("/mfa-setup", { replace: true });
+      return;
+    }
+
+    if (hasVerifiedTotp === null && aal !== "aal2") {
+      navigate("/mfa-verify", { replace: true });
+      return;
+    }
+
+    const path = ROLE_TO_PATH[profile.role as StaffRole];
+    if (path) navigate(path, { replace: true });
+  }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+
+    if (params.get("locked") === "1") {
+      setError("Access denied. Your account has been locked. Please contact IT Technician.");
+    } else if (params.get("mfa_abandoned") === "1") {
+      setError("MFA setup was not completed. Please login again.");
+    }
+  }, []);
+
+  const resetCaptcha = () => {
+    setCaptchaToken(null);
+    recaptchaRef.current?.reset();
+  };
+
+  const getEdgeErrorMessage = async (edgeError: any) => {
+    let backendMessage = edgeError?.message || "Login failed.";
 
     try {
-      const context = (error as any).context;
+      const context = edgeError?.context;
 
       if (context) {
         const errorBody = await context.json();
-        console.error("Edge Function error body:", errorBody);
 
         if (errorBody?.error) {
           backendMessage = errorBody.error;
@@ -46,129 +89,129 @@ const StaffLogin = () => {
           backendMessage += ` Details: ${JSON.stringify(errorBody.details)}`;
         }
       }
-    } catch (parseError) {
-      console.error("Could not parse Edge Function error body:", parseError);
+    } catch {
+      // keep default backendMessage
     }
 
-    setError(backendMessage);
-    resetCaptcha();
-    setLoading(false);
-    return;
-  }
-  // Auto-redirect if already signed in with valid profile
-  useEffect(() => {
-    if (authLoading) return;
-    if (!user || !profile) return;
-    if (profile.status !== "active" || profile.account_locked === true) return;
-    if (profile.first_login_completed === false) {
-      navigate("/first-time-password-change", { replace: true });
-      return;
-    }
-    // MFA gating
-    if (hasVerifiedTotp === true && aal !== "aal2") {
-      navigate("/mfa-verify", { replace: true });
-      return;
-    }
-    if (hasVerifiedTotp === false && aal !== "aal2") {
-      navigate("/mfa-setup", { replace: true });
-      return;
-    }
-    if (hasVerifiedTotp === null && aal !== "aal2") {
-      navigate("/mfa-verify", { replace: true });
-      return;
-    }
-    const path = ROLE_TO_PATH[profile.role as StaffRole];
-    if (path) navigate(path, { replace: true });
-  }, [authLoading, user, profile, aal, hasVerifiedTotp, navigate]);
-
-  // Show locked notice when redirected here due to lock
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("locked") === "1") {
-      setError("Access denied. Your account has been locked. Please contact IT Technician.");
-    } else if (params.get("mfa_abandoned") === "1") {
-      setError("MFA setup was not completed. Please login again.");
-    }
-  }, []);
+    return backendMessage;
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    if (!recaptchaSiteKey) {
+      setError("Missing VITE_RECAPTCHA_SITE_KEY.");
+      return;
+    }
+
+    if (!captchaToken) {
+      setError("Please complete the reCAPTCHA verification.");
+      return;
+    }
+
     setLoading(true);
 
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
+    try {
+      const { data, error: edgeError } = await supabase.functions.invoke("staff-login-with-recaptcha", {
+        body: {
+          email: email.trim(),
+          password,
+          recaptchaToken: captchaToken,
+        },
+      });
 
-    if (signInError || !signInData.user) {
-      setError(signInError?.message || "Invalid credentials. Please try again.");
-      setLoading(false);
-      return;
-    }
-
-    const { data: prof, error: profErr } = await supabase
-      .from("staff_profiles")
-      .select("*")
-      .eq("id", signInData.user.id)
-      .maybeSingle();
-
-    if (profErr || !prof) {
-      await supabase.auth.signOut();
-      setError("Access denied. No staff profile found for this account.");
-      setLoading(false);
-      return;
-    }
-
-    if (prof.status !== "active") {
-      await supabase.auth.signOut();
-      setError("Your account is inactive. Please contact your administrator.");
-      setLoading(false);
-      return;
-    }
-
-    if (prof.account_locked === true) {
-      await supabase.auth.signOut();
-      try {
-        localStorage.clear();
-        sessionStorage.clear();
-      } catch {
-        /* noop */
+      if (edgeError) {
+        console.error("Raw Edge Function error:", edgeError);
+        const message = await getEdgeErrorMessage(edgeError);
+        setError(message);
+        resetCaptcha();
+        setLoading(false);
+        return;
       }
-      setError("Access denied. Your account has been locked. Please contact IT Technician.");
+
+      if (data?.error) {
+        setError(data.error);
+        resetCaptcha();
+        setLoading(false);
+        return;
+      }
+
+      if (!data?.session || !data?.profile) {
+        setError("Invalid login response from server.");
+        resetCaptcha();
+        setLoading(false);
+        return;
+      }
+
+      await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+
+      const prof = data.profile;
+
+      if (prof.status !== "active") {
+        await supabase.auth.signOut();
+        setError("Your account is inactive. Please contact your administrator.");
+        resetCaptcha();
+        setLoading(false);
+        return;
+      }
+
+      if (prof.account_locked === true) {
+        await supabase.auth.signOut();
+
+        try {
+          localStorage.clear();
+          sessionStorage.clear();
+        } catch {
+          // ignore
+        }
+
+        setError("Access denied. Your account has been locked. Please contact IT Technician.");
+        resetCaptcha();
+        setLoading(false);
+        return;
+      }
+
+      const path = ROLE_TO_PATH[prof.role as StaffRole];
+
+      if (!path) {
+        await supabase.auth.signOut();
+        setError("Your account role is not recognized.");
+        resetCaptcha();
+        setLoading(false);
+        return;
+      }
+
+      if (prof.first_login_completed === false) {
+        navigate("/first-time-password-change", { replace: true });
+        return;
+      }
+
+      const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+      const { data: factorsData } = await supabase.auth.mfa.listFactors();
+
+      const userHasVerifiedTotp = !!factorsData?.totp?.find((factor) => (factor.status as string) === "verified");
+
+      if (!userHasVerifiedTotp) {
+        navigate("/mfa-setup", { replace: true });
+        return;
+      }
+
+      if (aalData?.currentLevel !== "aal2") {
+        navigate("/mfa-verify", { replace: true });
+        return;
+      }
+
+      navigate(path, { replace: true });
+    } catch (err) {
+      console.error("Login error:", err);
+      setError("Unable to sign in. Please try again.");
+      resetCaptcha();
       setLoading(false);
-      return;
     }
-
-    const path = ROLE_TO_PATH[prof.role as StaffRole];
-    if (!path) {
-      await supabase.auth.signOut();
-      setError("Your account role is not recognized.");
-      setLoading(false);
-      return;
-    }
-
-    if (prof.first_login_completed === false) {
-      navigate("/first-time-password-change", { replace: true });
-      return;
-    }
-
-    // MFA branching
-    const { data: aalData } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
-    const { data: factorsData } = await supabase.auth.mfa.listFactors();
-    const hasVerifiedTotp = !!factorsData?.totp?.find((f) => (f.status as string) === "verified");
-
-    if (!hasVerifiedTotp) {
-      navigate("/mfa-setup", { replace: true });
-      return;
-    }
-
-    if (aalData?.currentLevel !== "aal2") {
-      navigate("/mfa-verify", { replace: true });
-      return;
-    }
-
-    navigate(path, { replace: true });
   };
 
   return (
@@ -181,11 +224,15 @@ const StaffLogin = () => {
         <div className="flex justify-center mb-6">
           <Logo />
         </div>
+
         <Card className="glass-strong p-8 shadow-elev border-border/50">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-brand text-brand text-[11px] font-semibold uppercase tracking-wider">
-            <ShieldCheck className="w-3.5 h-3.5" /> Secure Staff Portal
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Secure Staff Portal
           </div>
+
           <h1 className="text-2xl font-display font-bold text-foreground mt-4 tracking-tight">Welcome back</h1>
+
           <p className="text-sm text-muted-foreground mt-1">Authorized staff only. All sessions are encrypted.</p>
 
           {error && (
@@ -207,8 +254,10 @@ const StaffLogin = () => {
                 autoComplete="email"
               />
             </div>
+
             <div>
               <Label className="text-foreground">Password</Label>
+
               <div className="relative mt-1.5">
                 <Input
                   type={show ? "text" : "password"}
@@ -219,6 +268,7 @@ const StaffLogin = () => {
                   onChange={(e) => setPassword(e.target.value)}
                   autoComplete="current-password"
                 />
+
                 <button
                   type="button"
                   onClick={() => setShow(!show)}
@@ -229,10 +279,40 @@ const StaffLogin = () => {
                 </button>
               </div>
             </div>
+
+            <div>
+              <Label className="text-foreground">
+                Verification <span className="text-destructive">*</span>
+              </Label>
+
+              <div className="mt-2 rounded-lg border border-border/70 bg-background/40 p-3 overflow-hidden">
+                {recaptchaSiteKey ? (
+                  <ReCAPTCHA
+                    ref={recaptchaRef}
+                    sitekey={recaptchaSiteKey}
+                    onChange={(token) => {
+                      setCaptchaToken(token);
+                    }}
+                    onExpired={() => {
+                      setCaptchaToken(null);
+                    }}
+                    onErrored={() => {
+                      setCaptchaToken(null);
+                      setError("reCAPTCHA failed to load. Please refresh and try again.");
+                    }}
+                  />
+                ) : (
+                  <p className="text-sm text-destructive">Missing VITE_RECAPTCHA_SITE_KEY.</p>
+                )}
+              </div>
+            </div>
+
             <div className="flex items-center justify-between text-sm">
               <label className="flex items-center gap-2 cursor-pointer text-muted-foreground">
-                <Checkbox /> <span>Remember me</span>
+                <Checkbox />
+                <span>Remember me</span>
               </label>
+
               <button
                 type="button"
                 onClick={() => navigate("/forgot-password-request")}
@@ -241,6 +321,7 @@ const StaffLogin = () => {
                 Forgot password?
               </button>
             </div>
+
             <Button
               type="submit"
               disabled={loading}
@@ -248,7 +329,8 @@ const StaffLogin = () => {
             >
               {loading ? (
                 <>
-                  <Loader2 className="w-4 h-4 mr-2 animate-spin" /> Signing in…
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  Signing in…
                 </>
               ) : (
                 "Sign in securely"
@@ -257,7 +339,8 @@ const StaffLogin = () => {
           </form>
 
           <p className="text-xs text-muted-foreground mt-5 text-center flex items-center justify-center gap-1.5">
-            <ShieldCheck className="w-3 h-3 text-brand" /> Access restricted. Unauthorized attempts are logged.
+            <ShieldCheck className="w-3 h-3 text-brand" />
+            Access restricted. Unauthorized attempts are logged.
           </p>
         </Card>
 
@@ -270,4 +353,5 @@ const StaffLogin = () => {
     </div>
   );
 };
+
 export default StaffLogin;
