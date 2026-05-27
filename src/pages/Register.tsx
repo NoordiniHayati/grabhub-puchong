@@ -198,9 +198,13 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
       setStep(1);
       return;
     }
+    if (!captchaToken) {
+      toast({ title: "Please complete the reCAPTCHA", description: "Verify you're not a robot to submit.", variant: "destructive" });
+      return;
+    }
     setSubmitting(true);
 
-    if (captchaToken) {
+    {
       const { data: capData, error: capErr } = await supabase.functions.invoke(
         "verify-recaptcha",
         { body: { token: captchaToken } },
