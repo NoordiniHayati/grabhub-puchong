@@ -413,7 +413,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                     setHasMotor={setHasMotor}
                     motorDetails={motorDetails}
                     setMotorDetails={setMotorDetails}
-                    captchaRef={captchaRef}
+                    setCaptchaToken={setCaptchaToken}
                   />
                 )}
               </motion.div>
