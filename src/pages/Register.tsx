@@ -124,76 +124,15 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   const [stateVal, setStateVal] = useState("");
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
-  const captchaRef = useRef<HTMLDivElement>(null);
-  const widgetIdRef = useRef<number | null>(null);
 
   const total = STEPS.length;
 
-  useEffect(() => {
-    if (step !== total) return;
-
-    const renderWidget = () => {
-      if (!RECAPTCHA_SITE_KEY) {
-        console.error("Missing RECAPTCHA_SITE_KEY");
-        return;
-      }
-
-      if (!captchaRef.current) {
-        console.error("captchaRef not ready");
-        return;
-      }
-
-      if (!window.grecaptcha?.render) {
-        setTimeout(renderWidget, 300);
-        return;
-      }
-
-      if (widgetIdRef.current !== null) return;
-
-      try {
-        widgetIdRef.current = window.grecaptcha.render(captchaRef.current, {
-          sitekey: RECAPTCHA_SITE_KEY,
-          callback: (token: string) => {
-            console.log("Registration captcha token:", token);
-            setCaptchaToken(token);
-          },
-          "expired-callback": () => {
-            setCaptchaToken(null);
-          },
-          "error-callback": () => {
-            console.error("Registration reCAPTCHA error");
-            setCaptchaToken(null);
-          },
-        });
-      } catch (err) {
-        console.error("Failed to render registration reCAPTCHA:", err);
-      }
-    };
-
-    window.onRecaptchaLoad = renderWidget;
-
-    const existing = document.querySelector("script[data-recaptcha]");
-
-    if (!existing) {
-      const script = document.createElement("script");
-      script.src = "https://www.google.com/recaptcha/api.js?onload=onRecaptchaLoad&render=explicit";
-      script.async = true;
-      script.defer = true;
-      script.setAttribute("data-recaptcha", "true");
-      document.head.appendChild(script);
-    } else {
-      renderWidget();
-    }
-  }, [step, total]);
-
   const resetCaptcha = () => {
     setCaptchaToken(null);
-    try {
-      window.grecaptcha?.reset(widgetIdRef.current ?? undefined);
-    } catch {
-      /* noop */
-    }
   };
+
+  const back = () => setStep((s) => Math.max(1, s - 1));
+  const advance = (n: number) => setStep(Math.min(total, n));
 
   const back = () => setStep((s) => Math.max(1, s - 1));
   const advance = (n: number) => setStep(Math.min(total, n));
