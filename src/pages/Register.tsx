@@ -134,9 +134,6 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   const back = () => setStep((s) => Math.max(1, s - 1));
   const advance = (n: number) => setStep(Math.min(total, n));
 
-  const back = () => setStep((s) => Math.max(1, s - 1));
-  const advance = (n: number) => setStep(Math.min(total, n));
-
   // ---------- validations ----------
   const personalValid =
     isValidFullName(fullName) &&
