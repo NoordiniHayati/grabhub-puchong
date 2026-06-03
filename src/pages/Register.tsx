@@ -622,6 +622,78 @@ function Step1Personal(props: {
           </Select>
         </div>
       </div>
+
+      <div className="mt-6 pt-5 border-t border-slate-200 space-y-4">
+        <TooltipProvider delayDuration={200}>
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="terms-accept"
+              checked={termsAccepted}
+              onCheckedChange={(c) => setTermsAccepted(c === true)}
+              className="mt-0.5 border-slate-400 data-[state=checked]:bg-brand data-[state=checked]:border-brand data-[state=checked]:text-black"
+            />
+            <Label htmlFor="terms-accept" className="text-sm leading-relaxed text-slate-700 font-normal cursor-pointer">
+              I have read and agree to the{" "}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a
+                    href="/terms-and-conditions"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      window.open("/terms-and-conditions", "_blank", "noopener,noreferrer");
+                    }}
+                    className="inline-flex items-center gap-1 text-brand underline underline-offset-2 font-semibold hover:text-brand-dark"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    Terms &amp; Conditions
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent>Opens in new tab</TooltipContent>
+              </Tooltip>{" "}
+              and Privacy Notice. <span className="text-red-600">*</span>
+            </Label>
+          </div>
+          {!termsAccepted && (
+            <p className="text-xs text-red-600 pl-7">
+              You must agree to the Terms &amp; Conditions before proceeding.
+            </p>
+          )}
+
+          <div className="flex items-start gap-3">
+            <Checkbox
+              id="marketing-consent"
+              checked={marketingConsent}
+              onCheckedChange={(c) => setMarketingConsent(c === true)}
+              className="mt-0.5 border-slate-400 data-[state=checked]:bg-brand data-[state=checked]:border-brand data-[state=checked]:text-black"
+            />
+            <Label htmlFor="marketing-consent" className="text-sm leading-relaxed text-slate-700 font-normal cursor-pointer">
+              I agree to receive updates, reminders, promotions, and important notifications from Grab Hub Puchong via
+              WhatsApp, SMS, email, or phone call, as described in the{" "}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a
+                    href="/marketing-policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      window.open("/marketing-policy", "_blank", "noopener,noreferrer");
+                    }}
+                    className="inline-flex items-center gap-1 text-brand underline underline-offset-2 font-semibold hover:text-brand-dark"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    Marketing Communication Policy
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent>Opens in new tab</TooltipContent>
+              </Tooltip>
+              .
+            </Label>
+          </div>
+        </TooltipProvider>
+      </div>
     </div>
   );
 }
