@@ -652,7 +652,26 @@ function Step1Personal(props: {
                 </TooltipTrigger>
                 <TooltipContent>Opens in new tab</TooltipContent>
               </Tooltip>{" "}
-              and Privacy Notice. <span className="text-red-600">*</span>
+              and{" "}
+              <Tooltip>
+                <TooltipTrigger asChild>
+                  <a
+                    href="/privacy-policy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      window.open("/privacy-policy", "_blank", "noopener,noreferrer");
+                    }}
+                    className="inline-flex items-center gap-1 text-brand underline underline-offset-2 font-semibold hover:text-brand-dark"
+                  >
+                    <FileText className="w-3.5 h-3.5" />
+                    Privacy Notice
+                  </a>
+                </TooltipTrigger>
+                <TooltipContent>Opens in new tab</TooltipContent>
+              </Tooltip>
+              . <span className="text-red-600">*</span>
             </Label>
           </div>
           {!termsAccepted && (
