@@ -44,7 +44,16 @@ export const Footer = () => (
           </ul>
         </div>
 
-        <div className="md:col-span-4">
+        <div className="md:col-span-2">
+          <h4 className="font-display font-semibold mb-4 text-foreground text-sm uppercase tracking-wider">Legal</h4>
+          <ul className="space-y-2.5 text-sm">
+            <li><Link to="/terms-and-conditions" className={linkCls}>Terms &amp; Conditions</Link></li>
+            <li><Link to="/privacy-policy" className={linkCls}>Privacy Policy</Link></li>
+            <li><Link to="/marketing-policy" className={linkCls}>Marketing Policy</Link></li>
+          </ul>
+        </div>
+
+        <div className="md:col-span-2">
           <h4 className="font-display font-semibold mb-4 text-foreground text-sm uppercase tracking-wider">Contact</h4>
           <ul className="space-y-3 text-sm text-muted-foreground">
             <li className="flex items-start gap-3">

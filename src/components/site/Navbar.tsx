@@ -252,6 +252,14 @@ export const Navbar = () => {
               );
             })}
             <div className="h-px my-2 bg-border/60" />
+            <Link
+              to="/privacy-policy"
+              onClick={() => setOpen(false)}
+              className="text-left px-4 py-2.5 rounded-full text-sm font-medium text-foreground/80 hover:bg-brand/10 hover:text-brand"
+            >
+              Privacy Policy
+            </Link>
+            <div className="h-px my-2 bg-border/60" />
             {isLoggedIn ? (
               <div className="flex flex-col gap-2">
                 <ProfileMenu inMobile />
