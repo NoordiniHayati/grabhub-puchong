@@ -53,7 +53,7 @@ export const Footer = () => (
           </ul>
         </div>
 
-        <div className="md:col-span-4">
+        <div className="md:col-span-2">
           <h4 className="font-display font-semibold mb-4 text-foreground text-sm uppercase tracking-wider">Contact</h4>
           <ul className="space-y-3 text-sm text-muted-foreground">
             <li className="flex items-start gap-3">
