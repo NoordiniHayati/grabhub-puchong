@@ -17,10 +17,13 @@ import {
   Footprints,
   Ban,
   Info,
+  FileText,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Logo } from "@/components/site/Logo";
@@ -122,6 +125,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [stateVal, setStateVal] = useState("");
+  const [termsAccepted, setTermsAccepted] = useState(false);
+  const [marketingConsent, setMarketingConsent] = useState(false);
 
   const [captchaToken, setCaptchaToken] = useState<string | null>(null);
 
@@ -157,7 +162,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
   })();
 
   const canNext = (() => {
-    if (step === 1) return personalValid;
+    if (step === 1) return personalValid && termsAccepted;
     if (step === 2) return userRole !== "";
     if (step === 3) return locationChoice !== "";
     if (step === 4) return accountStatus !== "";
@@ -221,6 +226,8 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
       assignment_status: "unassigned",
       customer_status: "new",
       bolt_status: "not_submitted",
+      marketing_consent: marketingConsent,
+      terms_accepted_at: new Date().toISOString(),
     };
 
     if (userRole === "GrabCar") {
@@ -367,6 +374,10 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
                     setEmail={setEmail}
                     stateVal={stateVal}
                     setStateVal={setStateVal}
+                    termsAccepted={termsAccepted}
+                    setTermsAccepted={setTermsAccepted}
+                    marketingConsent={marketingConsent}
+                    setMarketingConsent={setMarketingConsent}
                   />
                 )}
 
