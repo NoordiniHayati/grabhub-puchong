@@ -20,6 +20,8 @@ import ForgotPasswordRequest from "./pages/ForgotPasswordRequest";
 import Register from "./pages/Register";
 import RegistrationSuccess from "./pages/RegistrationSuccess";
 import WalkInRegistration from "./pages/WalkInRegistration";
+import TermsAndConditions from "./pages/TermsAndConditions";
+import MarketingPolicy from "./pages/MarketingPolicy";
 import Admin from "./pages/dashboards/Admin";
 import Boss from "./pages/dashboards/Boss";
 import ITTech from "./pages/dashboards/ITTech";
@@ -52,6 +54,8 @@ const App = () => (
             <Route path="/register" element={<Register />} />
             <Route path="/walk-in-registration" element={<WalkInRegistration />} />
             <Route path="/registration-success" element={<RegistrationSuccess />} />
+            <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+            <Route path="/marketing-policy" element={<MarketingPolicy />} />
             <Route path="/admin/*" element={<ProtectedRoute role="admin"><Admin /></ProtectedRoute>} />
             <Route path="/boss/*" element={<ProtectedRoute role="boss"><Boss /></ProtectedRoute>} />
             <Route path="/it-tech/*" element={<ProtectedRoute role="it_tech"><ITTech /></ProtectedRoute>} />
