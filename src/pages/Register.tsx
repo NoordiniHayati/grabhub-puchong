@@ -519,9 +519,15 @@ function Step1Personal(props: {
   setEmail: (v: string) => void;
   stateVal: string;
   setStateVal: (v: string) => void;
+  termsAccepted: boolean;
+  setTermsAccepted: (v: boolean) => void;
+  marketingConsent: boolean;
+  setMarketingConsent: (v: boolean) => void;
 }) {
-  const { fullName, setFullName, icNumber, setIcNumber, phone, setPhone, email, setEmail, stateVal, setStateVal } =
-    props;
+  const {
+    fullName, setFullName, icNumber, setIcNumber, phone, setPhone, email, setEmail, stateVal, setStateVal,
+    termsAccepted, setTermsAccepted, marketingConsent, setMarketingConsent,
+  } = props;
   return (
     <div className="space-y-6">
       <SectionHeading
