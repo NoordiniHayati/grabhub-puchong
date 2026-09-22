@@ -1,11 +1,12 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { PublicLayout } from "@/components/site/PublicLayout";
 import { AuthProvider } from "@/context/AuthContext";
 import { ProtectedRoute } from "@/components/auth/ProtectedRoute";
+import { MfaGate } from "@/components/auth/MfaGate";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Services from "./pages/Services";
@@ -15,7 +16,7 @@ import Contact from "./pages/Contact";
 import StaffLogin from "./pages/StaffLogin";
 import FirstTimePasswordChange from "./pages/FirstTimePasswordChange";
 import MfaSetup from "./pages/MfaSetup";
-import MfaVerify from "./pages/MfaVerify";
+import MfaChallenge from "./pages/MfaChallenge";
 import ForgotPasswordRequest from "./pages/ForgotPasswordRequest";
 import Register from "./pages/Register";
 import RegistrationSuccess from "./pages/RegistrationSuccess";
@@ -50,7 +51,8 @@ const App = () => (
             <Route path="/staff-login" element={<StaffLogin />} />
             <Route path="/first-time-password-change" element={<FirstTimePasswordChange />} />
             <Route path="/mfa-setup" element={<MfaSetup />} />
-            <Route path="/mfa-verify" element={<MfaVerify />} />
+            <Route path="/mfa-challenge" element={<MfaChallenge />} />
+            <Route path="/mfa-verify" element={<Navigate to="/mfa-challenge" replace />} />
             <Route path="/forgot-password-request" element={<ForgotPasswordRequest />} />
             <Route path="/register" element={<Register />} />
             <Route path="/walk-in-registration" element={<WalkInRegistration />} />
@@ -58,10 +60,10 @@ const App = () => (
             <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
             <Route path="/marketing-policy" element={<MarketingPolicy />} />
             <Route path="/privacy-policy" element={<PrivacyPolicy />} />
-            <Route path="/admin/*" element={<ProtectedRoute role="admin"><Admin /></ProtectedRoute>} />
-            <Route path="/boss/*" element={<ProtectedRoute role="boss"><Boss /></ProtectedRoute>} />
-            <Route path="/it-tech/*" element={<ProtectedRoute role="it_tech"><ITTech /></ProtectedRoute>} />
-            <Route path="/super-admin/*" element={<ProtectedRoute role="super_admin"><SuperAdmin /></ProtectedRoute>} />
+            <Route path="/admin/*" element={<ProtectedRoute role="admin"><MfaGate><Admin /></MfaGate></ProtectedRoute>} />
+            <Route path="/boss/*" element={<ProtectedRoute role="boss"><MfaGate><Boss /></MfaGate></ProtectedRoute>} />
+            <Route path="/it-tech/*" element={<ProtectedRoute role="it_tech"><MfaGate><ITTech /></MfaGate></ProtectedRoute>} />
+            <Route path="/super-admin/*" element={<ProtectedRoute role="super_admin"><MfaGate><SuperAdmin /></MfaGate></ProtectedRoute>} />
             <Route path="*" element={<NotFound />} />
           </Routes>
         </AuthProvider>

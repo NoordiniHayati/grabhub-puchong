@@ -47,7 +47,7 @@ const MfaSetup = () => {
         title: "MFA already set up",
         description: "Please verify your code.",
       });
-      navigate("/mfa-verify", { replace: true });
+      navigate("/mfa-challenge", { replace: true });
       return false;
     }
 

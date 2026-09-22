@@ -2,7 +2,7 @@ import { Routes, Route, Navigate } from "react-router-dom";
 import { useState } from "react";
 import {
   LayoutDashboard, Users, BarChart3, CalendarCheck, UsersRound, FileBarChart, Settings, UserCog,
-  TrendingUp, Clock, AlertTriangle, Loader2, Car, Utensils, MapPin, Download,
+  TrendingUp, Clock, AlertTriangle, Loader2, Car, Utensils, MapPin, Download, ShieldCheck,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -23,6 +23,7 @@ import BossSettings from "./boss/Settings";
 import { PsvCalendarPage } from "@/components/psv/PsvCalendarPage";
 import StaffAccounts from "./it/StaffAccounts";
 import RoundRobinControl from "./boss/RoundRobinControl";
+import MfaResetRequests from "./boss/MfaResetRequests";
 
 const items = [
   { label: "Dashboard Overview", to: "/boss", icon: LayoutDashboard },
@@ -34,6 +35,7 @@ const items = [
   { label: "Staff Account Mgmt", to: "/boss/accounts", icon: UserCog },
   { label: "PSV Calendar", to: "/boss/psv-calendar", icon: CalendarCheck },
   { label: "Reports & Analytics", to: "/boss/reports", icon: FileBarChart },
+  { label: "Authenticator Resets", to: "/boss/mfa-requests", icon: ShieldCheck },
   { label: "Biodata & Settings", to: "/boss/settings", icon: Settings },
 ];
 
@@ -367,6 +369,7 @@ const Boss = () => (
       <Route path="accounts" element={<StaffAccounts />} />
       <Route path="psv-calendar" element={<PsvCalendarPage role="boss" />} />
       <Route path="reports" element={<BossReports />} />
+      <Route path="mfa-requests" element={<MfaResetRequests />} />
       <Route path="settings" element={<BossSettings />} />
     </Route>
   </Routes>

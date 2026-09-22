@@ -9,7 +9,7 @@ interface Props {
 }
 
 export const ProtectedRoute = ({ role, children }: Props) => {
-  const { user, profile, loading, aal, hasVerifiedTotp } = useAuth();
+  const { user, profile, loading } = useAuth();
   const location = useLocation();
 
   if (loading) {
@@ -36,16 +36,7 @@ export const ProtectedRoute = ({ role, children }: Props) => {
     return <Navigate to="/first-time-password-change" replace />;
   }
 
-  // Enforce AAL2 before allowing dashboard access
-  if (hasVerifiedTotp === true && aal !== "aal2") {
-    return <Navigate to="/mfa-verify" replace />;
-  }
-  if (hasVerifiedTotp === false && aal !== "aal2") {
-    return <Navigate to="/mfa-setup" replace />;
-  }
-  if (hasVerifiedTotp === null && aal !== "aal2") {
-    return <Navigate to="/mfa-verify" replace />;
-  }
+  // MFA enforcement is handled by <MfaGate>
 
   if (profile.role !== role) {
     return <Navigate to={ROLE_TO_PATH[profile.role]} replace />;
