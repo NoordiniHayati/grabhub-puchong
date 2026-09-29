@@ -1,8 +1,10 @@
+import RobotFuMessage from "./shared/RobotFuMessage";
 import { Routes, Route, Navigate } from "react-router-dom";
 import { useState } from "react";
 import {
   LayoutDashboard, Users, BarChart3, CalendarCheck, UsersRound, FileBarChart, Settings, UserCog,
   TrendingUp, Clock, AlertTriangle, Loader2, Car, Utensils, MapPin, Download, ShieldCheck,
+  Bot,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -28,6 +30,7 @@ import MfaResetRequests from "./boss/MfaResetRequests";
 const items = [
   { label: "Dashboard Overview", to: "/boss", icon: LayoutDashboard },
   { label: "All Customer Data", to: "/boss/all-customers", icon: Users },
+  { label: "Robot FU Message", to: "/boss/robot-fu", icon: Bot },
   { label: "Admin Performance", to: "/boss/performance", icon: BarChart3 },
   { label: "Leave Approval", to: "/boss/leave", icon: CalendarCheck },
   { label: "Customer Assignment", to: "/boss/assignments", icon: UsersRound },
@@ -360,6 +363,7 @@ const Boss = () => (
   <Routes>
     <Route element={<DashboardLayout role="boss" roleLabel="Boss" items={items} />}>
       <Route index element={<Overview />} />
+      <Route path="robot-fu" element={<RobotFuMessage />} />
       <Route path="all-customers" element={<BossCustomers />} />
       <Route path="customers" element={<Navigate to="/boss/all-customers" replace />} />
       <Route path="performance" element={<BossPerformance />} />
