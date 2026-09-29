@@ -24,11 +24,17 @@ interface Props {
   open: boolean;
   onOpenChange: (o: boolean) => void;
   onUpdated?: () => void;
+  /** Override admin name used in templates (e.g. assigned admin). */
+  adminNameOverride?: string | null;
+  /** Initial template to preselect. */
+  initialTemplate?: WhatsappTemplateKey;
+  /** When true, confirming records the Robot FU "messaged" fields. */
+  trackRobotFu?: boolean;
 }
 
-export const WhatsAppTemplateDialog = ({ customer, open, onOpenChange, onUpdated }: Props) => {
+export const WhatsAppTemplateDialog = ({ customer, open, onOpenChange, onUpdated, adminNameOverride, initialTemplate, trackRobotFu }: Props) => {
   const { profile } = useAuth();
-  const adminName = profile?.full_name ?? profile?.email ?? "admin";
+  const adminName = adminNameOverride || profile?.full_name || profile?.email || "admin";
 
   const [templateKey, setTemplateKey] = useState<WhatsappTemplateKey>("registration_received");
   const [message, setMessage] = useState("");
@@ -39,12 +45,12 @@ export const WhatsAppTemplateDialog = ({ customer, open, onOpenChange, onUpdated
   // Reset when (re)opened or customer changes
   useEffect(() => {
     if (!open || !customer) return;
-    const suggested = suggestTemplate(customer);
+    const suggested = initialTemplate ?? suggestTemplate(customer);
     setTemplateKey(suggested);
     setMessage(buildWhatsappMessage(suggested, { customer, adminName }));
     setEdited(false);
     setStage("compose");
-  }, [open, customer, adminName]);
+  }, [open, customer, adminName, initialTemplate]);
 
   // Regenerate when template changes (unless user has edited)
   useEffect(() => {
@@ -75,7 +81,14 @@ export const WhatsAppTemplateDialog = ({ customer, open, onOpenChange, onUpdated
     const { error } = await supabase
       .from("customers")
       .update({
-        customer_status: "contacted",
+        customer_status: customer.customer_status === "new" || !customer.customer_status ? "contacted" : customer.customer_status,
+        ...(trackRobotFu
+          ? {
+              wa_last_messaged_at: new Date().toISOString(),
+              wa_last_messaged_by: profile?.id ?? null,
+              wa_last_template: templateKey,
+            }
+          : {}),
       })
       .eq("id", customer.id);
     setSaving(false);

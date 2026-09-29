@@ -13,10 +13,12 @@ export const normalizeWhatsappPhone = (raw?: string | null): string => {
 export type WhatsappTemplateKey =
   | "registration_received"
   | "lead_qualified"
+  | "lead_qualified_promo"
   | "psv_passed"
   | "psv_done_docs_pending"
   | "not_interested"
-  | "duplicate_registration";
+  | "duplicate_registration"
+  | "custom";
 
 export interface WhatsappTemplate {
   key: WhatsappTemplateKey;
@@ -25,12 +27,14 @@ export interface WhatsappTemplate {
 }
 
 export const WHATSAPP_TEMPLATES: WhatsappTemplate[] = [
-  { key: "registration_received", title: "Registration Received", description: "Pre-submission confirmation & Gmail check" },
-  { key: "lead_qualified", title: "Lead Qualified Follow-Up", description: "Pending applicant follow-up with PSV reimbursement info" },
-  { key: "psv_passed", title: "PSV Passed", description: "Applicant has passed PSV, awaiting JPJ collection" },
-  { key: "psv_done_docs_pending", title: "PSV Done / Documents Pending", description: "Request remaining documents" },
-  { key: "not_interested", title: "Not Interested Follow-Up", description: "Soft check-in with STOP opt-out" },
-  { key: "duplicate_registration", title: "Duplicate Registration Notice", description: "Confirm details to resolve duplicate record" },
+  { key: "registration_received", title: "FU Robot Presub", description: "Registration received, Gmail check & PSV refund campaign" },
+  { key: "lead_qualified", title: "FU Lead Qualified", description: "Registration not complete, PSV refund info, STOP opt-out" },
+  { key: "lead_qualified_promo", title: "FU Lead Qualified (RM75 promo)", description: "Lead follow-up with PSV course RM75 promo" },
+  { key: "psv_passed", title: "FU PSV Passed", description: "Bring documents to JPJ for PSV licence" },
+  { key: "psv_done_docs_pending", title: "FU PSV Done", description: "Request remaining documents" },
+  { key: "not_interested", title: "Not Interested", description: "Soft check-in with STOP opt-out" },
+  { key: "duplicate_registration", title: "Duplicate", description: "Confirm details to resolve duplicate record" },
+  { key: "custom", title: "Custom (type your own)", description: "Write your own message" },
 ];
 
 interface BuildArgs {
@@ -39,6 +43,12 @@ interface BuildArgs {
 }
 
 const safe = (v?: string | null, fallback = "—") => (v && String(v).trim() ? String(v).trim() : fallback);
+
+const REFUND = `Untuk pengetahuan cik, Grab masih lagi meneruskan pulangan semula kos pendaftaran seperti di bawah selepas akaun cik diaktifkan.
+Kos Kursus PSV - sehingga RM150
+Kos pemeriksaan kesihatan - RM50
+Kos Lesen PSV tahun pertama - RM20
+Kos PUSPAKOM kali pertama - RM70`;
 
 export const buildWhatsappMessage = (
   key: WhatsappTemplateKey,
@@ -49,82 +59,69 @@ export const buildWhatsappMessage = (
   const email = safe(customer.email_address, "-");
   const admin = safe(adminName, "admin");
   const role = (customer.user_role ?? "").toLowerCase();
-  const isGrabFood = role.includes("grabfood");
+  const isGrabFood = role.includes("food");
+  const service = isGrabFood ? "GrabFood Rider" : "Grabcar Driver";
+  const header = isGrabFood ? "*GRABFOOD REGISTRATION MALAYSIA*" : "*GRABCAR REGISTRATION MALAYSIA*";
 
   switch (key) {
-    case "registration_received": {
-      const header = isGrabFood ? "*GRABFOOD REGISTRATION MALAYSIA*" : "*GRABCAR MALAYSIA*";
-      return `${header}
+    case "custom":
+      return "";
+    case "registration_received":
+      return `*${isGrabFood ? "GRABFOOD" : "GRABCAR"} MALAYSIA*
 
 Salam & Hi ${fullName}!
 
 Saya ${admin}, admin yang akan membantu pendaftaran anda. Kami telah menerima permohonan pendaftaran GRAB anda.
 
-Sebelum itu, sila sahkan butiran di bawah untuk kami bukakan akaun *GRAB Online Training* anda. Akaun ini menggunakan Google Account sahaja, pastikan Gmail anda betul. Jika email yang diberikan bukan Gmail, sila berikan Gmail anda.
+Sebelum itu, sila sahkan butiran di bawah untuk kami bukakan akaun 'GRAB Online Training' anda. Akaun ini menggunakan Google Account sahaja, pastikan Gmail anda betul dan sekiranya email diberikan bukan Gmail sila berikan Gmail anda.
 
 Nombor Telefon: ${phone}
 Gmail: ${email}
 
 *KEMPEN PEMULANGAN SEMULA KOS PSV*
-
-Daftar dan aktifkan akaun anda segera untuk mendapatkan pemulangan semula kos kursus PSV, pemeriksaan kesihatan, lesen PSV setahun, dan PUSPAKOM pertama tertakluk kepada terma dan syarat.
-
-Terima kasih.`;
-    }
+Daftar dan aktifkan akaun anda segera untuk mendapatkan pemulangan semula kos kursus PSV (RM100-150), kos pemeriksaan kesihatan (RM50), kos lesen psv setahun (RM20). Kempen bakal dihentikan tak lama lagi. Tertakluk terma & syarat.`;
     case "lead_qualified":
       return `*GRAB DRIVER REGISTRATION*
 
-Pendaftaran Encik/Cik ${fullName} masih belum selesai. Saya masih belum menerima pengesahan seterusnya daripada pihak Encik/Cik.
+Pendaftaran Encik/Cik ${fullName} masih belum selesai. Saya masih belum menerima pengesahan tempahan kursus PSV cik. Sekiranya ada apa yang tak faham, cik boleh maklumkan kepada saya. Saya akan cuba bantu cik.
 
-Sekiranya ada apa-apa yang kurang jelas, Encik/Cik boleh maklumkan kepada saya. Saya akan cuba bantu.
+${REFUND}
 
-Untuk pengetahuan Encik/Cik, Grab masih meneruskan pulangan semula kos pendaftaran seperti di bawah selepas akaun diaktifkan:
+*Anda menerima mesej ini kerana anda pernah berurusan dengan kami untuk mendaftar sebagai ${service}. Sekiranya anda tidak mahu terima mesej seperti ini lagi, boleh reply STOP dan kami akan remove dari senarai hebahan kami 🥰*`;
+    case "lead_qualified_promo":
+      return `*GRAB DRIVER REGISTRATION*
 
-Kos Kursus PSV - sehingga RM150
-Kos Pemeriksaan Kesihatan - RM50
-Kos Lesen PSV Tahun Pertama - RM20
-Kos PUSPAKOM Kali Pertama - RM70
+Pendaftaran Encik/Cik ${fullName} masih belum selesai. Sekiranya ada apa yang tak faham, cik boleh maklumkan kepada saya. Saya akan cuba bantu cik.
 
-*Anda menerima mesej ini kerana anda pernah berurusan dengan kami untuk mendaftar sebagai Grab Driver. Jika tidak mahu menerima mesej seperti ini lagi, boleh reply STOP dan kami akan keluarkan daripada senarai hebahan kami.*`;
+${REFUND}
 
+Kursus PSV ada promo RM75 untuk tempoh terhad sahaja ‼️
+
+*Anda menerima mesej ini kerana anda pernah berurusan dengan kami untuk mendaftar sebagai ${service}. Mohon reply mesej dari admin, terima kasih 🥰🙏🏻*`;
     case "psv_passed":
-      return `*GRABCAR REGISTRATION MALAYSIA*
+      return `${header}
 
 Salam & Hi ${fullName},
 
-Pendaftaran GrabCar Driver anda hampir selesai.
+Pendaftaran ${service} anda hampir selesai.
+Sila bawa dokumen yang diperlukan untuk dapatkan Lesen PSV cik di JPJ. Sekiranya ada yang kurang pasti boleh maklumkan kepada saya.
 
-Sila bawa dokumen yang diperlukan untuk mendapatkan Lesen PSV di JPJ. Sekiranya ada perkara yang kurang pasti, boleh maklumkan kepada saya.
+${REFUND.replace("sehingga RM150", "sehingga RM150 (bergantung kos kursus psv)")}
 
-Untuk pengetahuan Encik/Cik, Grab masih meneruskan pulangan semula kos pendaftaran seperti di bawah selepas akaun diaktifkan:
+Boleh saya dapatkan tarikh cik akan ke JPJ?
 
-Kos Kursus PSV - sehingga RM150
-Kos Pemeriksaan Kesihatan - RM50
-Kos Lesen PSV Tahun Pertama - RM20
-Kos PUSPAKOM Kali Pertama - RM70
-
-Boleh saya dapatkan tarikh Encik/Cik akan ke JPJ?
-
-Jika sudah collect Lesen PSV di JPJ, boleh send kepada saya untuk proses submit dalam form.`;
-
+Dah collect lesen PSV di JPJ ke? Jika dah boleh send dekat saya untuk submit dalam form.`;
     case "psv_done_docs_pending":
-      return `*GRABCAR REGISTRATION MALAYSIA*
+      return `${header}
 
 Salam & Hi ${fullName},
 
-Pendaftaran GrabCar Driver anda hampir selesai.
-
+Pendaftaran ${service} anda hampir selesai.
 Sila sertakan dokumen yang belum lengkap kepada saya untuk meneruskan proses pendaftaran Grab.
 
-Untuk pengetahuan Encik/Cik, Grab masih meneruskan pulangan semula kos pendaftaran seperti di bawah selepas akaun diaktifkan:
+${REFUND.replace("sehingga RM150", "sehingga RM150 (bergantung kos kursus psv)")}
 
-Kos Kursus PSV - sehingga RM150
-Kos Pemeriksaan Kesihatan - RM50
-Kos Lesen PSV Tahun Pertama - RM20
-Kos PUSPAKOM Kali Pertama - RM70
-
-*Anda menerima mesej ini kerana anda pernah berurusan dengan kami untuk mendaftar sebagai GrabCar Driver. Mohon reply mesej daripada admin. Terima kasih.*`;
-
+*Anda menerima mesej ini kerana anda pernah berurusan dengan kami untuk mendaftar sebagai ${service}. Mohon reply mesej dari admin, terima kasih 🥰🙏🏻*`;
     case "not_interested":
       return `Salam & Hi ${fullName},
 
@@ -135,7 +132,6 @@ Jika Encik/Cik masih berminat untuk meneruskan pendaftaran, boleh reply mesej in
 Jika tidak berminat buat masa ini, boleh reply *STOP* dan kami akan keluarkan daripada senarai follow-up.
 
 Terima kasih.`;
-
     case "duplicate_registration":
       return `Salam & Hi ${fullName},
 

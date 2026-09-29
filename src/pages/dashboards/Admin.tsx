@@ -1,7 +1,9 @@
+import RobotFuMessage from "./shared/RobotFuMessage";
 import { Routes, Route, NavLink as RouterNavLink, Navigate, useSearchParams } from "react-router-dom";
 import {
   LayoutDashboard, Users, UserCheck, Phone, CalendarOff, Calendar, Settings,
   Clock, MessageCircle, AlertCircle, CheckCircle2, Loader2, CalendarClock, ClipboardList,
+  Bot,
 } from "lucide-react";
 import { useMemo, useState } from "react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
@@ -26,6 +28,7 @@ import { PsvCalendarPage } from "@/components/psv/PsvCalendarPage";
 const items = [
   { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
   { label: "All Customer Data", to: "/admin/all-customers", icon: Users },
+  { label: "Robot FU Message", to: "/admin/robot-fu", icon: Bot },
   { label: "My Customer Data", to: "/admin/my-customers", icon: UserCheck },
   { label: "Contact List", to: "/admin/contacts", icon: Phone },
   { label: "Leave Application", to: "/admin/leave", icon: CalendarOff },
@@ -303,6 +306,7 @@ const Admin = () => (
   <Routes>
     <Route element={<DashboardLayout role="admin" roleLabel="Admin" items={items} />}>
       <Route index element={<Overview />} />
+      <Route path="robot-fu" element={<RobotFuMessage />} />
       <Route path="all-customers" element={<AllCustomersPage />} />
       <Route path="my-customers" element={<MyCustomersPage />} />
       <Route path="customers" element={<Navigate to="/admin/all-customers" replace />} />

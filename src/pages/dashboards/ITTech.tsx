@@ -1,8 +1,10 @@
+import RobotFuMessage from "./shared/RobotFuMessage";
 import { Routes, Route, Link, Navigate } from "react-router-dom";
 import { useEffect, useMemo, useState } from "react";
 import {
   LayoutDashboard, UserCog, Activity, Shuffle, ClipboardCheck, Copy, ScrollText,
   ShieldAlert, Settings, AlertTriangle, Users, Lock, Loader2, RefreshCw,
+  Bot,
 } from "lucide-react";
 import { DashboardLayout } from "@/components/dashboard/DashboardLayout";
 import { StatCard } from "@/components/dashboard/StatCard";
@@ -35,6 +37,7 @@ const items = [
   { label: "Dashboard Overview", to: "/it-tech", icon: LayoutDashboard },
   { label: "Staff Account Mgmt", to: "/it-tech/accounts", icon: UserCog },
   { label: "All Customer Data", to: "/it-tech/all-customers", icon: Users },
+  { label: "Robot FU Message", to: "/it-tech/robot-fu", icon: Bot },
   { label: "Admin State", to: "/it-tech/state", icon: Activity },
   { label: "Reassignment", to: "/it-tech/reassignment", icon: Shuffle },
   { label: "Leave Handover", to: "/it-tech/handover", icon: ClipboardCheck },
@@ -550,6 +553,7 @@ const ITTech = () => (
     <Route element={<DashboardLayout role="it" roleLabel="IT Technician" items={items} />}>
       <Route index element={<Overview />} />
       <Route path="accounts" element={<StaffAccounts />} />
+      <Route path="robot-fu" element={<RobotFuMessage />} />
       <Route path="all-customers" element={<BossCustomers title="All customer data" description="Technical oversight · full read access across all customer records." />} />
       <Route path="customers" element={<Navigate to="/it-tech/all-customers" replace />} />
       <Route path="state" element={<AdminState />} />
