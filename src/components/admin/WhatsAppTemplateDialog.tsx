@@ -50,7 +50,7 @@ export const WhatsAppTemplateDialog = ({ customer, open, onOpenChange, onUpdated
     setMessage(buildWhatsappMessage(suggested, { customer, adminName }));
     setEdited(false);
     setStage("compose");
-  }, [open, customer, adminName]);
+  }, [open, customer, adminName, initialTemplate]);
 
   // Regenerate when template changes (unless user has edited)
   useEffect(() => {
