@@ -47,6 +47,10 @@ export interface Customer {
   bolt_url?: string | null;
   next_follow_up_time?: string | null;
   bolt_status?: string | null;
+  marketing_consent?: boolean | null;
+  wa_last_messaged_at?: string | null;
+  wa_last_messaged_by?: string | null;
+  wa_last_template?: string | null;
 }
 
 export const CUSTOMER_STATUS_OPTIONS = [
