@@ -10,11 +10,12 @@ Three buttons at the top:
 
 1. **New Registrations**: customers nobody has messaged yet, newest first.
 2. **Already Messaged**: customers who have been sent a WhatsApp message, with who sent it and when. When someone sends a message from list 1, that customer moves here.
-3. **Message Templates**: a place to view the presets and pick one.
+3. **Message Templates**: a place to view the presets and pick one or type their own mesej.
 
 ## Sending a message
 
 Pressing WhatsApp Message opens a box where staff can:
+
 - choose a preset (list below), or
 - type a message from scratch, or edit the preset.
 
