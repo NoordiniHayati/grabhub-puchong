@@ -39,9 +39,7 @@ const RobotFuMessage = () => {
     const ids = Array.from(new Set(messaged.map((c) => c.wa_last_messaged_by).filter((v): v is string => !!v)));
     if (!ids.length) return;
     supabase
-      .from("staff_profiles")
-      .select("id, full_name")
-      .in("id", ids)
+      .rpc("get_staff_names")
       .then(({ data: rows }) => {
         const m = new Map<string, string>();
         (rows ?? []).forEach((r: { id: string; full_name: string | null }) => r.full_name && m.set(r.id, r.full_name));
