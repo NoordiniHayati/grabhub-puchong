@@ -45,10 +45,7 @@ export const useCustomers = ({ adminId, scope }: Options) => {
       new Set(customers.map((c) => c.admin_in_charge).filter((v): v is string => !!v)),
     );
     if (adminIds.length) {
-      const { data: staff } = await supabase
-        .from("staff_profiles")
-        .select("id, full_name")
-        .in("id", adminIds);
+      const { data: staff } = await supabase.rpc("get_staff_names");
       const nameMap = new Map<string, string>();
       (staff ?? []).forEach((s: { id: string; full_name: string | null }) => {
         if (s.full_name) nameMap.set(s.id, s.full_name);

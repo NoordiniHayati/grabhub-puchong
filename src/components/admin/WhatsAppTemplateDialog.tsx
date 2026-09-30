@@ -66,14 +66,30 @@ export const WhatsAppTemplateDialog = ({ customer, open, onOpenChange, onUpdated
 
   if (!customer) return null;
 
-  const openWhatsApp = () => {
+  const openWhatsApp = async () => {
     if (!hasPhone) {
       toast.error("This applicant has no phone number.");
       return;
     }
     const url = buildWhatsappUrl(customer.phone_number ?? "", message);
     window.open(url, "_blank", "noopener,noreferrer");
-    setStage("confirm");
+    if (!trackRobotFu) {
+      setStage("confirm");
+      return;
+    }
+    setSaving(true);
+    const { error } = await supabase.rpc("mark_customer_wa_messaged", {
+      _id: customer.id,
+      _template: templateKey,
+    });
+    setSaving(false);
+    if (error) {
+      toast.error(`Could not record message: ${error.message}`);
+      return;
+    }
+    toast.success("Moved to Already Messaged");
+    onUpdated?.();
+    onOpenChange(false);
   };
 
   const markContacted = async () => {
