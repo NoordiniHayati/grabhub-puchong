@@ -92,7 +92,7 @@ const StaffLogin = () => {
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("locked") === "1") {
-      setError("Access denied. Your account has been locked. Please contact IT Technician.");
+      setError("Your account has been locked. Contact Boss for unlock.");
     }
   }, []);
 
@@ -107,30 +107,35 @@ const StaffLogin = () => {
 
     setLoading(true);
 
-    // Step 1: verify reCAPTCHA via edge function
-    const { data: capData, error: capErr } = await supabase.functions.invoke("verify-recaptcha", {
-      body: { token: captchaToken },
-    });
-
-    if (capErr || !capData || (capData as { success?: boolean }).success !== true) {
-      setError("Captcha verification failed. Please try again.");
-      resetCaptcha();
-      setLoading(false);
-      return;
-    }
-
-    // Step 2: proceed with normal Supabase auth
-    const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
-      password,
-    });
-
-    if (signInError || !signInData.user) {
-      setError(signInError?.message || "Invalid credentials. Please try again.");
-      resetCaptcha();
-      setLoading(false);
-      return;
-    }
+    try {
+      // Verify CAPTCHA once and enforce failed-password locking on the server.
+      const { data, error: loginError } = await supabase.functions.invoke("staff-login-with-recaptcha", {
+        body: { email: email.trim(), password, recaptchaToken: captchaToken },
+      });
+      if (loginError || data?.error) {
+        let message = data?.error || "Unable to sign in. Please try again.";
+        if (loginError?.context instanceof Response) {
+          const body = await loginError.context.json().catch(() => null);
+          if (typeof body?.error === "string") message = body.error;
+        }
+        setError(message);
+        resetCaptcha();
+        return;
+      }
+      if (!data?.session?.access_token || !data?.session?.refresh_token) {
+        setError("Unable to establish a login session. Please try again.");
+        resetCaptcha();
+        return;
+      }
+      const { data: signInData, error: sessionError } = await supabase.auth.setSession({
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+      });
+      if (sessionError || !signInData.user) {
+        setError("Unable to establish a login session. Please try again.");
+        resetCaptcha();
+        return;
+      }
 
     // Step 3: load staff profile
     const { data: prof, error: profErr } = await supabase
@@ -163,7 +168,7 @@ const StaffLogin = () => {
       } catch {
         /* noop */
       }
-      setError("Access denied. Your account has been locked. Please contact IT Technician.");
+      setError("Your account has been locked. Contact Boss for unlock.");
       resetCaptcha();
       setLoading(false);
       return;
@@ -184,6 +189,12 @@ const StaffLogin = () => {
     }
 
     navigate(path, { replace: true });
+    } catch {
+      setError("Unable to sign in. Please check your connection and try again.");
+      resetCaptcha();
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -199,7 +210,7 @@ const StaffLogin = () => {
           <h1 className="text-2xl font-bold text-charcoal mt-2">Sign in to continue</h1>
           <p className="text-sm text-charcoal/60 mt-1">Authorized staff only.</p>
 
-          {error && <div className="mt-5 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
+          {error && <div role="alert" className="mt-5 p-3 rounded-lg bg-destructive/10 text-destructive text-sm">{error}</div>}
 
           <form onSubmit={handleSubmit} className="mt-6 grid gap-4">
             <div>
