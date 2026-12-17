@@ -20,7 +20,7 @@ const items = [
   { label: "User Management", to: "/super-admin/users", icon: Users },
   { label: "Role & Access", to: "/super-admin/roles", icon: ShieldCheck },
   { label: "Customer Oversight", to: "/super-admin/all-customers", icon: Eye },
-  { label: "Robot FU Message", to: "/super-admin/robot-fu", icon: Bot },
+  { label: "One-Click WhatsApp follow-up", to: "/super-admin/robot-fu", icon: Bot },
   { label: "Assignment Center", to: "/super-admin/assignments", icon: Shuffle },
   { label: "Boss Analytics", to: "/super-admin/analytics", icon: BarChart3 },
   { label: "IT Operations", to: "/super-admin/it", icon: Server },

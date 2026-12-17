@@ -37,7 +37,7 @@ const items = [
   { label: "Dashboard Overview", to: "/it-tech", icon: LayoutDashboard },
   { label: "Staff Account Mgmt", to: "/it-tech/accounts", icon: UserCog },
   { label: "All Customer Data", to: "/it-tech/all-customers", icon: Users },
-  { label: "Robot FU Message", to: "/it-tech/robot-fu", icon: Bot },
+  { label: "One-Click WhatsApp follow-up", to: "/it-tech/robot-fu", icon: Bot },
   { label: "Admin State", to: "/it-tech/state", icon: Activity },
   { label: "Reassignment", to: "/it-tech/reassignment", icon: Shuffle },
   { label: "Leave Handover", to: "/it-tech/handover", icon: ClipboardCheck },

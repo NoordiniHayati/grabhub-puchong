@@ -30,7 +30,7 @@ import MfaResetRequests from "./boss/MfaResetRequests";
 const items = [
   { label: "Dashboard Overview", to: "/boss", icon: LayoutDashboard },
   { label: "All Customer Data", to: "/boss/all-customers", icon: Users },
-  { label: "Robot FU Message", to: "/boss/robot-fu", icon: Bot },
+  { label: "One-Click WhatsApp follow-up", to: "/boss/robot-fu", icon: Bot },
   { label: "Admin Performance", to: "/boss/performance", icon: BarChart3 },
   { label: "Leave Approval", to: "/boss/leave", icon: CalendarCheck },
   { label: "Customer Assignment", to: "/boss/assignments", icon: UsersRound },

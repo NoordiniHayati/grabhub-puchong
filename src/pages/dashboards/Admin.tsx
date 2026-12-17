@@ -28,7 +28,7 @@ import { PsvCalendarPage } from "@/components/psv/PsvCalendarPage";
 const items = [
   { label: "Dashboard", to: "/admin", icon: LayoutDashboard },
   { label: "All Customer Data", to: "/admin/all-customers", icon: Users },
-  { label: "Robot FU Message", to: "/admin/robot-fu", icon: Bot },
+  { label: "One-Click WhatsApp follow-up", to: "/admin/robot-fu", icon: Bot },
   { label: "My Customer Data", to: "/admin/my-customers", icon: UserCheck },
   { label: "Contact List", to: "/admin/contacts", icon: Phone },
   { label: "Leave Application", to: "/admin/leave", icon: CalendarOff },
