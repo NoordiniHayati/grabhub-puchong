@@ -29,3 +29,4 @@ Live-domain follow-up: the existing published site on `grabhub-puchong.lovable.a
 4. After publishing, check actual response headers and browser CSP errors, including the hosting-injected badge, then rerun ZAP. Do not claim a particular finding count before measuring it.
 
 No database, Edge Function, authentication or route changes are part of this patch.
+Published follow-up (21 Dec 2026): the patch was published. The live site then served the tightened policy; homepage images loaded, the real CAPTCHA checkbox rendered on Staff Login and at registration Step 6, and no policy violations were recorded. Response headers were unchanged (HSTS, nosniff, Referrer-Policy; no CSP or X-Frame-Options header). Human CAPTCHA completion, staff password login, MFA and a real submission were still not performed.

@@ -11,13 +11,13 @@
 - [x] Apply compatible script restrictions and remove ignored security meta tags.
 - [x] All 13 tests passed; homepage images, Services navigation, six registration steps and retained Back values checked without CSP violations.
 - [ ] Complete real CAPTCHA, staff login/MFA and final registration on an approved domain (requires owner testing).
-- [ ] Verify published HTTP headers and rerun ZAP (requires publishing and scan results).
+- [ ] Rerun ZAP on the published site (requires owner scan); published responses still carry no clickjacking header, which Lovable hosting does not let the app set.
 - [ ] Restrict external image origins after inventorying saved profile-photo URLs (requires trusted-domain list).
 
 # Live-domain verification
 
 - [x] Checked existing published homepage navigation, staff CAPTCHA checkbox and registration through Step 6 without submitting data.
-- [x] Confirmed published site still uses the older commit; latest security patch awaits publication approval.
+- [x] Published the security patch with owner approval; the updated live site showed all homepage images, the real CAPTCHA checkbox on Staff Login and registration through Step 6 with no blocked content.
 - [x] Removed duplicate logo link; six-step browser check passed without the nested-link warning, all 13 tests passed and build OK.
-- [ ] Complete human CAPTCHA, staff password login and MFA on the updated live site (requires owner participation and publication).
-- [ ] Submit and confirm a test registration in the staff list (requires owner-completed CAPTCHA and publication).
+- [ ] Complete human CAPTCHA, staff password login and MFA on the updated live site (requires owner participation).
+- [ ] Submit and confirm a test registration in the staff list (requires owner-completed CAPTCHA).- [ ] Fix 8 critical scan findings on staff role changes and staff creation (awaiting owner decision; needs function deployment on the external Supabase project).
