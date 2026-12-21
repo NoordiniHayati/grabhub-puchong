@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { callerBlocker, updateBlocker } from "./staff-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -42,17 +43,14 @@ Deno.serve(async (req) => {
 
     const { data: callerProfile, error: callerErr } = await admin
       .from("staff_profiles")
-      .select("role, status")
+      .select("id, role, status, account_locked")
       .eq("id", userData.user.id)
       .maybeSingle();
 
     if (callerErr || !callerProfile) return json({ error: "Staff profile not found" }, 403);
-    if (callerProfile.status !== "active") return json({ error: "Account not active" }, 403);
-
-    const callerRole = callerProfile.role as Role;
-    if (!["boss", "it_tech", "super_admin"].includes(callerRole)) {
-      return json({ error: "You are not allowed to update staff accounts" }, 403);
-    }
+    // Active, unlocked and a managing role, all read from the database.
+    const callerBlocked = callerBlocker(callerProfile);
+    if (callerBlocked) return json({ error: callerBlocked }, 403);
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") return json({ error: "Invalid JSON body" }, 400);
@@ -81,13 +79,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
     if (targetErr || !target) return json({ error: "Target staff not found" }, 404);
 
-    // Role gating: only super_admin may touch super_admin accounts or assign super_admin role
-    if (target.role === "super_admin" && callerRole !== "super_admin") {
-      return json({ error: "Only super admin can update a super admin account" }, 403);
-    }
-    if (targetRole === "super_admin" && callerRole !== "super_admin") {
-      return json({ error: "Only super admin can assign the super admin role" }, 403);
-    }
+    // Role gating: which accounts this caller may edit and which roles they may
+    // assign. Nobody can change their own role.
+    const updateBlocked = updateBlocker(callerProfile, target, targetRole);
+    if (updateBlocked) return json({ error: updateBlocked }, 403);
 
     const newEmail = empty(email);
 

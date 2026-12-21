@@ -1,6 +1,9 @@
-const escape = (v: unknown): string => {
+export const escapeCsvCell = (v: unknown): string => {
   if (v === null || v === undefined) return "";
-  const s = typeof v === "string" ? v : String(v);
+  let s = typeof v === "string" ? v : String(v);
+  // Text that starts like a formula would be run by a spreadsheet; a leading
+  // apostrophe makes it plain text. Real numbers are left as they are.
+  if (typeof v === "string" && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
   if (/[",\n\r]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 };
@@ -9,7 +12,7 @@ export const toCsv = (rows: Array<Record<string, unknown>>, headers?: string[]):
   if (rows.length === 0 && !headers) return "";
   const cols = headers ?? Object.keys(rows[0] ?? {});
   const lines = [cols.join(",")];
-  for (const r of rows) lines.push(cols.map((c) => escape(r[c])).join(","));
+  for (const r of rows) lines.push(cols.map((c) => escapeCsvCell(r[c])).join(","));
   return lines.join("\n");
 };
 

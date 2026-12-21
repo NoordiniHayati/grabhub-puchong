@@ -47,12 +47,13 @@ Deno.serve(async (req) => {
 
     const { data: caller, error: callerErr } = await admin
       .from("staff_profiles")
-      .select("id, role, status, full_name")
+      .select("id, role, status, account_locked, full_name")
       .eq("id", userData.user.id)
       .maybeSingle();
 
     if (callerErr || !caller) return json({ error: "Staff profile not found" }, 403);
     if (caller.status !== "active") return json({ error: "Account not active" }, 403);
+    if (caller.account_locked === true) return json({ error: "Account is locked" }, 403);
     if (caller.role !== "boss" && caller.role !== "super_admin") {
       return json({ error: "Only Boss can reset staff passwords" }, 403);
     }

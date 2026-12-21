@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { priorityFor } from "./priority.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -142,15 +143,27 @@ Deno.serve(async (req) => {
     const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
     const admin = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
 
-    // Per-phone rate limit: max 3 registrations per hour
-    const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-    const { count: phoneRecent } = await admin
-      .from("customers")
-      .select("id", { count: "exact", head: true })
-      .eq("phone_number", phone)
-      .gte("created_at", oneHourAgo);
-    if ((phoneRecent ?? 0) >= 3) {
-      return json({ error: "RATE_LIMITED", message: "Too many submissions for this number." }, 429);
+    // No per-phone limit: it let anyone block another person's number by
+    // submitting it three times. The per-visitor limit above still applies.
+
+    // Walk-in priority is honoured only when an active, unlocked staff member
+    // is signed in on the device; a visitor's own claim is not proof.
+    let submittedByActiveStaff = false;
+    const authHeader = req.headers.get("Authorization");
+    const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY");
+    if (walkInFlag && authHeader && ANON_KEY) {
+      const userClient = createClient(SUPABASE_URL, ANON_KEY, {
+        global: { headers: { Authorization: authHeader } },
+      });
+      const { data: userData } = await userClient.auth.getUser();
+      if (userData?.user) {
+        const { data: staff } = await admin
+          .from("staff_profiles")
+          .select("status, account_locked")
+          .eq("id", userData.user.id)
+          .maybeSingle();
+        submittedByActiveStaff = staff?.status === "active" && staff?.account_locked !== true;
+      }
     }
 
     const payload: Record<string, unknown> = {
@@ -166,7 +179,7 @@ Deno.serve(async (req) => {
       license_type: licenseType || null,
       criminal_record_status: criminal || null,
       walk_in_flag: walkInFlag,
-      priority_status: walkInFlag ? "walk_in_priority" : "normal",
+      priority_status: priorityFor(walkInFlag, submittedByActiveStaff),
     };
 
     if (userRole === "GrabCar") {

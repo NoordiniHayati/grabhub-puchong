@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Navigate, useLocation } from "react-router-dom";
 import { useAuth } from "@/context/AuthContext";
 import { ROLE_TO_PATH, StaffRole } from "@/lib/supabase";
@@ -9,8 +10,14 @@ interface Props {
 }
 
 export const ProtectedRoute = ({ role, children }: Props) => {
-  const { user, profile, loading } = useAuth();
+  const { user, profile, loading, recheckProfile } = useAuth();
   const location = useLocation();
+
+  // Re-read status, lock and role each time a staff page is opened.
+  useEffect(() => {
+    if (user?.id) recheckProfile();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.pathname, user?.id]);
 
   if (loading) {
     return (

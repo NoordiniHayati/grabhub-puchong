@@ -119,7 +119,8 @@ const StaffAccounts = () => {
   // Roles this user is allowed to assign in the create/edit form
   const allowedRoles = useMemo(() => {
     if (isSuperAdmin) return ALL_ROLE_OPTIONS;
-    if (isBoss || isItTech) return ALL_ROLE_OPTIONS.filter((r) => r.value !== "super_admin");
+    if (isBoss) return ALL_ROLE_OPTIONS.filter((r) => r.value !== "super_admin");
+    if (isItTech) return ALL_ROLE_OPTIONS.filter((r) => r.value === "admin");
     return [];
   }, [isSuperAdmin, isBoss, isItTech]);
 

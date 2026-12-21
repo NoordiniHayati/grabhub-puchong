@@ -12,6 +12,7 @@ interface AuthContextValue {
   hasVerifiedTotp: boolean | null;
   refreshProfile: () => Promise<StaffProfile | null>;
   refreshAal: () => Promise<void>;
+  recheckProfile: () => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -127,6 +128,49 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     return () => sub.subscription.unsubscribe();
   }, []);
 
+  // Access can be withdrawn while someone is signed in (locked, suspended,
+  // role changed). Re-read the profile regularly so the dashboards stop
+  // showing; a failed read is ignored rather than signing the person out.
+  const recheckProfile = async () => {
+    const { data: { session: current } } = await supabase.auth.getSession();
+    const uid = current?.user?.id;
+    if (!uid) return;
+    const { data, error } = await supabase
+      .from("staff_profiles")
+      .select("*")
+      .eq("id", uid)
+      .maybeSingle();
+    if (error) return;
+    const fresh = (data as StaffProfile | null) ?? null;
+    if (!fresh || fresh.account_locked === true || fresh.status !== "active") {
+      await supabase.auth.signOut();
+      setProfile(null);
+      setSession(null);
+      setUser(null);
+      setAal(null);
+      setNextAal(null);
+      setHasVerifiedTotp(null);
+      if (typeof window !== "undefined" && window.location.pathname !== "/staff-login") {
+        window.location.replace(fresh?.account_locked === true ? "/staff-login?locked=1" : "/staff-login");
+      }
+      return;
+    }
+    setProfile(fresh);
+  };
+
+  useEffect(() => {
+    if (!user?.id) return;
+    const timer = window.setInterval(recheckProfile, 60_000);
+    const onVisible = () => {
+      if (document.visibilityState === "visible") recheckProfile();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [user?.id]);
+
   const signOut = async () => {
     await supabase.auth.signOut();
     setProfile(null);
@@ -136,7 +180,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ session, user, profile, loading, aal, nextAal, hasVerifiedTotp, refreshProfile, refreshAal, signOut }}>
+    <AuthContext.Provider value={{ session, user, profile, loading, aal, nextAal, hasVerifiedTotp, refreshProfile, refreshAal, recheckProfile, signOut }}>
       {children}
     </AuthContext.Provider>
   );

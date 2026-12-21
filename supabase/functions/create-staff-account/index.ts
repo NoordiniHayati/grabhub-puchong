@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { callerBlocker, createBlocker } from "./staff-policy.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -44,17 +45,14 @@ Deno.serve(async (req) => {
     // Look up caller's staff profile to determine permissions
     const { data: callerProfile, error: callerErr } = await admin
       .from("staff_profiles")
-      .select("role, status")
+      .select("id, role, status, account_locked")
       .eq("id", userData.user.id)
       .maybeSingle();
 
     if (callerErr || !callerProfile) return json({ error: "Staff profile not found" }, 403);
-    if (callerProfile.status !== "active") return json({ error: "Account not active" }, 403);
-
-    const callerRole = callerProfile.role as Role;
-    if (!["boss", "it_tech", "super_admin"].includes(callerRole)) {
-      return json({ error: "You are not allowed to create staff accounts" }, 403);
-    }
+    // Active, unlocked and a managing role, all read from the database.
+    const callerBlocked = callerBlocker(callerProfile);
+    if (callerBlocked) return json({ error: callerBlocked }, 403);
 
     const body = await req.json().catch(() => null);
     if (!body || typeof body !== "object") return json({ error: "Invalid JSON body" }, 400);
@@ -76,10 +74,10 @@ Deno.serve(async (req) => {
     }
     const targetRole = role as Role;
 
-    // Role gating
-    if (targetRole === "super_admin" && callerRole !== "super_admin") {
-      return json({ error: "Only super admin can create super admin accounts" }, 403);
-    }
+    // Role gating: an IT technician may create Admin accounts only; Boss may
+    // not create a super admin.
+    const createBlocked = createBlocker(callerProfile, targetRole);
+    if (createBlocked) return json({ error: createBlocked }, 403);
 
     // Create auth user with email confirmed so they can log in immediately
     const { data: created, error: createErr } = await admin.auth.admin.createUser({

@@ -58,8 +58,11 @@ Deno.serve(async (req) => {
       .ilike("email", email.replace(/[\\%_]/g, "\\$&"))
       .maybeSingle();
     if (lookupError) return json({ error: "Unable to check staff account. Please try again." }, 503);
-    if (!initialProfile) return json({ error: "Invalid credentials. Please try again." }, 401);
-    if (initialProfile.account_locked === true) return json({ error: LOCK_MESSAGE, locked: true }, 403);
+    const GENERIC = "Invalid credentials. Please try again.";
+    if (!initialProfile) return json({ error: GENERIC }, 401);
+    // Whether the account is locked is revealed only after the correct password,
+    // so the login form cannot be used to look up an account's state.
+    const alreadyLocked = initialProfile.account_locked === true;
 
     // Sign in to obtain session tokens
     const authClient = createClient(SUPABASE_URL, ANON_KEY, options);
@@ -69,6 +72,7 @@ Deno.serve(async (req) => {
     });
 
     if (signInError || !signInData.session || !signInData.user) {
+      if (alreadyLocked) return json({ error: GENERIC }, 401);
       if (signInError && isWrongPassword(signInError) && isLockoutRole(initialProfile.role)) {
         const { data: result, error: countError } = await admin.rpc("record_staff_password_result", {
           p_staff_id: initialProfile.id, p_success: false,
@@ -78,13 +82,14 @@ Deno.serve(async (req) => {
         const outcome = failureOutcome(initialProfile.role, state.failed_login_count);
         return json({ error: state.account_locked ? LOCK_MESSAGE : outcome.message, locked: state.account_locked }, 401);
       }
-      return json({ error: signInError?.message || "Invalid credentials. Please try again." }, 401);
+      return json({ error: GENERIC }, 401);
     }
 
     const denySession = async (message: string, status = 403) => {
       await authClient.auth.signOut({ scope: "local" });
       return json({ error: message }, status);
     };
+    if (alreadyLocked) return await denySession(LOCK_MESSAGE);
     if (signInData.user.id !== initialProfile.id) {
       return await denySession("Access denied. Staff profile does not match this account.");
     }
