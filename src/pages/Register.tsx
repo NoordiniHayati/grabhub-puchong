@@ -284,7 +284,7 @@ const Register = ({ walkIn = false }: RegisterProps = {}) => {
       <header className="relative">
         <div className="container max-w-6xl flex items-center justify-between pt-6 pb-4">
           <Link to="/" className="flex items-center gap-3 group" aria-label="Go to homepage">
-            <Logo />
+            <Logo disabled />
           </Link>
           <div className="text-right">
             <div className="text-xs uppercase tracking-[0.3em] text-white/40">Registration</div>

@@ -19,7 +19,9 @@ Lovable documentation does not document a custom HTTP security-header configurat
 
 ## Verification before declaring production secure
 
-Local checks passed: 13 tests, homepage images, Services navigation, staff login page, all six registration steps, final CAPTCHA frame and retained values after Back. No browser CSP violations were observed on the checked pages. The CAPTCHA reports the pre-existing localhost domain restriction; real verification was not completed. Registration also emits a pre-existing nested-link warning, left unchanged because this patch is limited to security configuration.
+Local checks passed: 13 tests, homepage images, Services navigation, staff login page, all six registration steps, final CAPTCHA frame and retained values after Back. No browser CSP violations were observed on the checked pages. The CAPTCHA reports the pre-existing localhost domain restriction; real verification was not completed. A follow-up fix removed the registration logo's duplicate nested link; local checks no longer emitted that warning.
+
+Live-domain follow-up: the existing published site on `grabhub-puchong.lovable.app` displayed the real staff CAPTCHA checkbox and registration reached Step 6 without submission. It still served commit `938b794`, not the security patch. Response headers included HSTS, nosniff and Referrer-Policy, but no CSP or X-Frame-Options was observed. No CAPTCHA challenge was solved, no staff password/MFA authentication was completed, and no registration was submitted. These remain owner-assisted checks after publication.
 
 1. Confirm home images, navigation, staff login and all six registration steps still render under the patched policy.
 2. Complete real CAPTCHA on an approved domain. Localhost is not allowed by the current site key, so local widget rendering cannot prove successful verification, login or final submission.
