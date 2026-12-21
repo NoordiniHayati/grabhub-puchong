@@ -26,9 +26,17 @@ describe("safe browser security policy", () => {
     expect(directives["frame-src"]).toContain("https://www.google.com");
   });
 
-  it("preserves current dynamic styling and externally linked staff photos", () => {
+  it("preserves current dynamic styling", () => {
     expect(directives["style-src"]).toContain("'unsafe-inline'");
-    expect(directives["img-src"]).toEqual(expect.arrayContaining(["https:", "data:", "blob:"]));
+  });
+
+  it("loads images only from the site, its own storage and the CAPTCHA provider", () => {
+    expect(directives["img-src"]).toEqual([
+      "'self'", "data:", "blob:",
+      "https://rhrizimhevsqalohmgyu.supabase.co",
+      "https://www.google.com", "https://www.gstatic.com",
+    ]);
+    expect(directives["img-src"]).not.toContain("https:");
   });
 
   it("blocks plugins and restricts base URLs and form destinations", () => {

@@ -11,7 +11,7 @@
 ## Deliberately retained for compatibility
 
 - `style-src 'unsafe-inline'`: the app uses dynamic inline styles; tightening this is outside the safe first patch.
-- `img-src https:`: Biodata Settings permits staff to enter arbitrary external profile-photo URLs. An exact allowlist without an inventory of those saved URLs could break existing functionality. This finding remains open, not fixed.
+- (Resolved, see below.) `img-src` no longer allows every HTTPS origin.
 
 ## Hosting limitation
 
@@ -30,3 +30,5 @@ Live-domain follow-up: the existing published site on `grabhub-puchong.lovable.a
 
 No database, Edge Function, authentication or route changes are part of this patch.
 Published follow-up (21 Dec 2026): the patch was published. The live site then served the tightened policy; homepage images loaded, the real CAPTCHA checkbox rendered on Staff Login and at registration Step 6, and no policy violations were recorded. Response headers were unchanged (HSTS, nosniff, Referrer-Policy; no CSP or X-Frame-Options header). Human CAPTCHA completion, staff password login, MFA and a real submission were still not performed.
+
+Image-source follow-up (21 Dec 2026): `img-src` is limited to the site itself, `data:`, `blob:`, the project's storage origin and the two CAPTCHA origins. Consequence: a staff profile photo saved as a link to any other website (the manual "Profile photo URL" field in Biodata Settings) no longer displays; photos uploaded through the app are unaffected. Saved external links were not inventoried, because the database is not reachable from the code workspace.
