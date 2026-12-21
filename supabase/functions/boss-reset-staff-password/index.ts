@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { resetRequestBlocker } from "./approval.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -70,7 +71,7 @@ Deno.serve(async (req) => {
 
     const { data: reqRow, error: reqErr } = await admin
       .from("staff_password_reset_requests")
-      .select("id, staff_id, email, request_status")
+      .select("id, staff_id, email, request_status, identity_verified_at")
       .eq("id", request_id)
       .maybeSingle();
 
@@ -78,6 +79,10 @@ Deno.serve(async (req) => {
     if (reqRow.request_status === "completed") {
       return json({ error: "Request already completed" }, 400);
     }
+    // Never change a password for a request whose requester did not prove,
+    // with the account's authenticator, that the account is theirs.
+    const blocker = resetRequestBlocker(reqRow);
+    if (blocker) return json({ error: blocker }, 400);
 
     const tempPassword =
       typeof temporary_password === "string" && temporary_password.trim().length >= 8

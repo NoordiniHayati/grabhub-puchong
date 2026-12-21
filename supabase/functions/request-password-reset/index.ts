@@ -1,4 +1,8 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
+import { isAuthenticatorCode, verifiedTotpFactorId } from "./verification.ts";
+
+const UNIFORM_MESSAGE =
+  "If your email and authenticator code are correct, your reset request has been submitted.";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -28,16 +32,23 @@ Deno.serve(async (req) => {
       return json({ error: "INVALID_BODY", message: "Invalid request body" }, 400);
     }
 
-    const { email } = body as { email?: string };
+    const { email, code } = body as { email?: string; code?: unknown };
     if (!email || typeof email !== "string" || !email.trim()) {
       return json({ error: "INVALID_EMAIL", message: "Email is required" }, 400);
+    }
+
+    if (!isAuthenticatorCode(code)) {
+      return json(
+        { error: "INVALID_CODE", message: "Enter the 6-digit code from your authenticator app." },
+        400,
+      );
     }
 
     const trimmed = email.trim().toLowerCase();
 
     // Uniform response — never reveal whether email exists.
     const uniform = json(
-      { success: true, message: "If this email is registered, a reset request has been submitted." },
+      { success: true, message: UNIFORM_MESSAGE },
       200,
     );
 
@@ -90,6 +101,54 @@ Deno.serve(async (req) => {
       return uniform;
     }
 
+    // Proof of identity: the requester must hold this account's authenticator.
+    // A short-lived session is opened server-side only to check the code against
+    // the staff member's verified TOTP factor, then closed. Nothing is returned
+    // to the caller, and no request is created unless the code is correct.
+    const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
+    const { data: authUser, error: authUserErr } = await admin.auth.admin.getUserById(profile.id);
+    const accountEmail = authUser?.user?.email;
+    if (authUserErr || !accountEmail) {
+      console.error("[request-password-reset] account lookup failed");
+      return uniform;
+    }
+
+    const { data: link, error: linkErr } = await admin.auth.admin.generateLink({
+      type: "magiclink",
+      email: accountEmail,
+    });
+    const tokenHash = link?.properties?.hashed_token;
+    if (linkErr || !tokenHash) {
+      console.error("[request-password-reset] could not start identity check");
+      return uniform;
+    }
+
+    const checker = createClient(SUPABASE_URL, ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+    });
+    let identityVerified = false;
+    try {
+      const { data: opened, error: openErr } = await checker.auth.verifyOtp({
+        token_hash: tokenHash,
+        type: "magiclink",
+      });
+      if (!openErr && opened?.user?.id === profile.id) {
+        const { data: factors } = await checker.auth.mfa.listFactors();
+        const factorId = verifiedTotpFactorId(factors?.all);
+        if (factorId) {
+          const { error: codeErr } = await checker.auth.mfa.challengeAndVerify({ factorId, code });
+          identityVerified = !codeErr;
+        }
+      }
+    } finally {
+      await checker.auth.signOut({ scope: "local" }).catch(() => undefined);
+    }
+
+    if (!identityVerified) {
+      console.warn("[request-password-reset] identity check failed for staff", profile.id);
+      return uniform;
+    }
+
     const { error: insertErr } = await admin
       .from("staff_password_reset_requests")
       .insert({
@@ -97,6 +156,7 @@ Deno.serve(async (req) => {
         email: profile.email ?? trimmed,
         request_status: "pending",
         requested_by_staff: true,
+        identity_verified_at: new Date().toISOString(),
       });
 
     if (insertErr) {
@@ -108,7 +168,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("[request-password-reset] unexpected:", (e as Error).message);
     return json(
-      { success: true, message: "If this email is registered, a reset request has been submitted." },
+      { success: true, message: UNIFORM_MESSAGE },
       200,
     );
   }

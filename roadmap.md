@@ -21,3 +21,9 @@
 - [x] Removed duplicate logo link; six-step browser check passed without the nested-link warning, all 13 tests passed and build OK.
 - [ ] Complete human CAPTCHA, staff password login and MFA on the updated live site (requires owner participation).
 - [ ] Submit and confirm a test registration in the staff list (requires owner-completed CAPTCHA).- [ ] Fix 8 critical scan findings on staff role changes and staff creation (awaiting owner decision; needs function deployment on the external Supabase project).
+
+# Verified password reset requests
+
+- [x] Reset requests now need the staff member's authenticator code; Boss can issue a password only for a verified pending request.
+- [ ] Run docs/sql/password_reset_verification.sql, then redeploy request-password-reset and boss-reset-staff-password on the existing external Supabase project (requires owner deployment access).
+- [ ] Verify on the live project: wrong code creates no request, correct code creates one, Boss can issue a password (requires deployment and a test staff account).

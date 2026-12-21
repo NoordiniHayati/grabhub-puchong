@@ -13,6 +13,7 @@ import { useRecaptchaVerification } from "@/hooks/useRecaptchaVerification";
 const ForgotPasswordRequest = () => {
   const navigate = useNavigate();
   const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<string | null>(null);
@@ -29,6 +30,11 @@ const ForgotPasswordRequest = () => {
       return;
     }
 
+    if (!/^\d{6}$/.test(code)) {
+      setError("Enter the 6-digit code from your authenticator app.");
+      return;
+    }
+
     setLoading(true);
     const cap = await verify();
     if (!cap.success) {
@@ -39,7 +45,7 @@ const ForgotPasswordRequest = () => {
     try {
       const { data, error: fnErr } = await supabase.functions.invoke(
         "request-password-reset",
-        { body: { email: trimmed } },
+        { body: { email: trimmed, code } },
       );
 
       console.log("[ForgotPassword] edge function response:", { data, fnErr });
@@ -70,7 +76,7 @@ const ForgotPasswordRequest = () => {
 
       if (data?.success === true) {
         setSuccess(
-          "Your reset request has been submitted. Please wait for management to issue a temporary password.",
+          "If your email and authenticator code are correct, your reset request has been submitted. Please wait for management to issue a temporary password.",
         );
       } else {
         setError("Unexpected response from server.");
@@ -95,7 +101,8 @@ const ForgotPasswordRequest = () => {
           </div>
           <h1 className="text-2xl font-bold text-charcoal mt-2">Forgot Password</h1>
           <p className="text-sm text-charcoal/60 mt-1">
-            Submit your staff email and our team will review your reset request.
+            Submit your staff email and the current code from your authenticator app. Our team
+            will then review your reset request.
           </p>
 
           {error && (
@@ -122,6 +129,27 @@ const ForgotPasswordRequest = () => {
                   onChange={(e) => setEmail(e.target.value)}
                   autoComplete="email"
                 />
+              </div>
+
+              <div>
+                <Label htmlFor="reset-authenticator-code">Authenticator code</Label>
+                <Input
+                  id="reset-authenticator-code"
+                  type="text"
+                  inputMode="numeric"
+                  pattern="[0-9]{6}"
+                  maxLength={6}
+                  required
+                  className="mt-1.5 tracking-[0.4em]"
+                  placeholder="123456"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))}
+                  autoComplete="one-time-code"
+                />
+                <p className="text-xs text-charcoal/60 mt-1.5">
+                  This proves the request comes from you. If you also lost your authenticator,
+                  contact Boss in person.
+                </p>
               </div>
 
               <p className="text-xs text-charcoal/60">
