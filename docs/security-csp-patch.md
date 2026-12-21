@@ -1,0 +1,29 @@
+# Safe CSP patch and remaining checks
+
+## Applied
+
+- Removed `unsafe-eval` and blanket `unsafe-inline` from script sources.
+- Allowed the exact SHA-256 hash of the badge script observed on the published site. If the hosting-injected script changes, verify its new content before updating the hash; do not restore blanket inline-script access automatically.
+- Removed ignored header-only meta tags (X-Frame-Options, Permissions-Policy, X-Content-Type-Options) and the ignored meta `frame-ancestors` directive.
+- Used the supported `name="referrer"` meta format.
+- Aligned the existing alternative Vercel header policy with the script changes. This file is not evidence that Lovable hosting sends those headers.
+
+## Deliberately retained for compatibility
+
+- `style-src 'unsafe-inline'`: the app uses dynamic inline styles; tightening this is outside the safe first patch.
+- `img-src https:`: Biodata Settings permits staff to enter arbitrary external profile-photo URLs. An exact allowlist without an inventory of those saved URLs could break existing functionality. This finding remains open, not fixed.
+
+## Hosting limitation
+
+Lovable documentation does not document a custom HTTP security-header configuration for this classic hosted app. Do not assume `vercel.json` or a `_headers` file is honored there. Removing ignored HTML directives does not fix clickjacking. Real CSP `frame-ancestors`, X-Frame-Options, Permissions-Policy and nosniff need a confirmed hosting-level mechanism. A frame policy must also account for the editor's embedded preview.
+
+## Verification before declaring production secure
+
+Local checks passed: 13 tests, homepage images, Services navigation, staff login page, all six registration steps, final CAPTCHA frame and retained values after Back. No browser CSP violations were observed on the checked pages. The CAPTCHA reports the pre-existing localhost domain restriction; real verification was not completed. Registration also emits a pre-existing nested-link warning, left unchanged because this patch is limited to security configuration.
+
+1. Confirm home images, navigation, staff login and all six registration steps still render under the patched policy.
+2. Complete real CAPTCHA on an approved domain. Localhost is not allowed by the current site key, so local widget rendering cannot prove successful verification, login or final submission.
+3. With a test staff account, verify password login, MFA setup/challenge and dashboard access. No accounts or customer records should be created just to check CSP without owner approval.
+4. After publishing, check actual response headers and browser CSP errors, including the hosting-injected badge, then rerun ZAP. Do not claim a particular finding count before measuring it.
+
+No database, Edge Function, authentication or route changes are part of this patch.
