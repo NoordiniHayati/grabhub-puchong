@@ -9,6 +9,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Logo } from "@/components/site/Logo";
 import { supabase, ROLE_TO_PATH, StaffRole } from "@/lib/supabase";
 import { useAuth } from "@/context/AuthContext";
+import { markActivity } from "@/lib/inactivity";
 
 const RECAPTCHA_SITE_KEY = "6Lcaj_4sAAAAAAi0WF2V8Uj2ytx3Wow-4cmRlCIo";
 
@@ -93,6 +94,8 @@ const StaffLogin = () => {
     const params = new URLSearchParams(window.location.search);
     if (params.get("locked") === "1") {
       setError("Your account has been locked. Contact Boss for unlock.");
+    } else if (params.get("reason") === "timeout") {
+      setError("You were signed out after 15 minutes of inactivity. Please sign in again.");
     }
   }, []);
 
@@ -127,6 +130,8 @@ const StaffLogin = () => {
         resetCaptcha();
         return;
       }
+      // The 15 minute inactivity clock starts at sign-in.
+      markActivity();
       const { data: signInData, error: sessionError } = await supabase.auth.setSession({
         access_token: data.session.access_token,
         refresh_token: data.session.refresh_token,

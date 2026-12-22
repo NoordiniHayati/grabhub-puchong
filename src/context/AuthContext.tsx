@@ -1,6 +1,8 @@
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, StaffProfile } from "@/lib/supabase";
+import { useInactivityLogout } from "@/hooks/useInactivityLogout";
+import { clearLastActivity } from "@/lib/inactivity";
 
 interface AuthContextValue {
   session: Session | null;
@@ -171,8 +173,30 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     };
   }, [user?.id]);
 
+  // Every signed-in staff role is signed out after 15 minutes without activity.
+  useInactivityLogout(user?.id ?? null, async () => {
+    try {
+      await supabase.auth.signOut({ scope: "local" });
+    } catch {
+      /* still leave the portal below */
+    }
+    clearLastActivity();
+    setProfile(null);
+    setSession(null);
+    setUser(null);
+    setAal(null);
+    setNextAal(null);
+    setHasVerifiedTotp(null);
+    window.location.replace("/staff-login?reason=timeout");
+  });
+
+  useEffect(() => {
+    if (!loading && !user) clearLastActivity();
+  }, [loading, user]);
+
   const signOut = async () => {
     await supabase.auth.signOut();
+    clearLastActivity();
     setProfile(null);
     setAal(null);
     setNextAal(null);
