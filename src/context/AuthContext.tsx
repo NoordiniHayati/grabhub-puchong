@@ -1,3 +1,4 @@
+import type React from "react";
 import { createContext, useContext, useEffect, useState, ReactNode } from "react";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase, StaffProfile } from "@/lib/supabase";
@@ -18,7 +19,12 @@ interface AuthContextValue {
   signOut: () => Promise<void>;
 }
 
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+// Kept on globalThis so a live code update of this file reuses the context the
+// mounted AuthProvider already provides, instead of creating a second one.
+const contextStore = globalThis as typeof globalThis & {
+  __ghpAuthContext?: React.Context<AuthContextValue | undefined>;
+};
+const AuthContext = (contextStore.__ghpAuthContext ??= createContext<AuthContextValue | undefined>(undefined));
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
